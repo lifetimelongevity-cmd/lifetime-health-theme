@@ -1,0 +1,517 @@
+{%- comment -%}
+  Black Friday 2026, letzter Abend: Test plus zwei Geschenke nach Wahl (BJ 30.11.2026).
+  Template: templates/page.black-friday-test.json, Seite /pages/black-friday-test.
+
+  Der Code für die 50 € ist TESTPAKET50 (Bestellrabatt ab 395 €, endet 30.11. 23:59:59), nicht
+  BLACKFRIDAY: Shopify lässt einen Produktrabatt auf den Test nicht zu, wenn derselbe Test die
+  Gratisprodukte auslöst (an der Kasse nachgerechnet am 30.11.2026, der Test blieb bei 395 €).
+  Angebot: AGE & DNA-Test mit 50 € Rabatt und dazu zwei Geschenke: die
+  Produkte der Kollektion „Nährstoffe“ und NMN Pulver in einer Größe. Das Geschenk kommt von
+  Shopify (automatischer Rabatt „Black Friday: Test + 2 Geschenke“, endet 30.11. 23:59:59;
+  seine Produktliste muss zu den Kacheln hier passen). Diese Seite lässt nur
+  wählen und rechnet vor. Der Knopf leert den Warenkorb, legt Test und Auswahl hinein und
+  führt über /discount/<Code> zur Kasse, damit dort genau das steht, was hier steht.
+
+  NMN steht als eigener Block unter den anderen Geschenken und ist dort als eines der zwei
+  wählbar (BJ 30.11.2026: „so separat ist super, aber es kann auch ausgewählt werden“), nur
+  mit Name, Größe, Preis und der Zeile von der PDP (VSW-Vergleich: keine Dosis, keine
+  Wirkung). Was der Kunde liest, heißt durchgehend „Produkte“ (BJ 30.11.2026): nicht
+  „Supplements“, damit NMN nicht als Nahrungsergänzung bezeichnet wird, und nicht
+  „Geschenk“, weil das bei NMN nicht passt. In Kommentaren und Klassennamen steht weiter
+  „Geschenk“, das sieht niemand.
+
+  Zeitschaltung: snippets/lt-black-week.liquid. Sichtbar nur, solange
+  html[data-lt-bw='on'][data-lt-bw-p2] gilt, danach ein Satz und ein Knopf zum Shop.
+
+  Bildstellen: keine eigenen, die Kacheln zeigen die Produktbilder aus Shopify.
+
+  Nach der Aktion: Section und Template entfernen, die Seite in Shopify verbergen.
+{%- endcomment -%}
+{%- liquid
+  assign bfg_handles = section.settings.handles | default: 'nad-booster,spermidin-kapseln,resveratrol-kapseln,fisetin-kapseln,caakg-kapseln,kreatin-monohydrat-pulver,hyaluron,betain-tmg-kapseln,vitamin-d3-k2-spray,vitamin-b-komplex-kapseln,schlafspray-mit-melatonin,astaxanthin-kapseln' | split: ','
+  assign bfg_test = all_products['lifetime-age-dna']
+  assign bfg_test_v = bfg_test.variants.first
+  assign bfg_rabatt = section.settings.rabatt | default: 50 | times: 100
+  assign bfg_test_preis = bfg_test_v.price | minus: bfg_rabatt
+  assign bfg_nmn = all_products['lifetime-nmn']
+  assign bfg_nmn_groesse = section.settings.nmn_groesse | default: '30 g'
+  assign bfg_nmn_v = nil
+  for bfg_nv in bfg_nmn.variants
+    if bfg_nv.title == bfg_nmn_groesse and bfg_nv.available
+      assign bfg_nmn_v = bfg_nv
+    endif
+  endfor
+  assign bfg_code = section.settings.code | default: 'TESTPAKET50'
+  assign bfg_vorauswahl = section.settings.vorauswahl | default: 'nad-booster,spermidin-kapseln'
+  assign bfg_nr = 0
+-%}
+
+<lt-bf-geschenk
+  class="lt-bfg"
+  data-max="2"
+  data-code="{{ bfg_code | escape }}"
+  data-vorauswahl="{{ bfg_vorauswahl | escape }}"
+  data-test-id="{{ bfg_test_v.id }}"
+  data-test-preis="{{ bfg_test_preis }}"
+  data-test-alt="{{ bfg_test_v.price | plus: 0 }}"
+>
+  <div class="lt-bfg__wrap">
+
+    <div class="lt-bfg__aus">
+      {%- render 'section-heading-crs',
+        heading: 'Black Friday',
+        subheading: section.settings.text_nach,
+        heading_tag: 'h2',
+        headline_lg: true
+      -%}
+      <a class="lt-bfg__knopf lt-bfg__knopf--dunkel" href="{{ routes.all_products_collection_url }}">Zum Shop</a>
+    </div>
+
+    <div class="lt-bfg__an">
+      {%- comment -%}
+        Kopf wie auf der Bundle-Seite: die Zahl ist das eine dominante Element, deshalb
+        eigenes Überschriften-Markup statt section-heading-crs.
+      {%- endcomment -%}
+      <div class="lt-bfg__deal">
+        <div>
+          <span class="lt-bw-staffel__tag">Nur heute</span>
+          <h1 class="lt-bfg__h1">
+            <span class="lt-bfg__zahl">2 Produkte</span>
+            <span class="lt-bfg__zeile">gratis zu deinem AGE &amp; DNA-Test!</span>
+          </h1>
+          <p class="lt-bfg__sub">Test für {{ bfg_test_preis | money }} statt {{ bfg_test_v.price | money }}. Dazu 2 Produkte deiner Wahl.</p>
+        </div>
+        <div class="lt-bfg__zeit">
+          <span class="lt-bfg__endet">Endet in</span>
+          <span class="lt-bw-clock lt-bfg__uhr" data-lt-bw-clock></span>
+        </div>
+      </div>
+
+      <div class="lt-bfg__layout">
+        <div class="lt-bfg__haupt">
+
+          <div class="lt-bfg__test">
+            {%- if bfg_test.featured_image -%}
+              <img
+                src="{{ bfg_test.featured_image | image_url: width: 360 }}"
+                width="360"
+                height="360"
+                alt="{{ bfg_test.featured_image.alt | default: bfg_test.title | escape }}"
+                loading="eager"
+              >
+            {%- endif -%}
+            <div>
+              <p class="lt-bfg__name">AGE &amp; DNA-Test</p>
+              <p class="lt-bfg__preis"><b>{{ bfg_test_preis | money }}</b> <s>{{ bfg_test_v.price | money }}</s></p>
+            </div>
+            <span class="lt-bfg__haken lt-bfg__haken--fest" aria-hidden="true">{%- render 'lt-bfb-icon', icon: 'check' -%}</span>
+          </div>
+
+          <p class="lt-bfg__schritt">Wähle 2 Produkte <span data-zaehler aria-live="polite"></span></p>
+
+          <ul class="lt-bfg__grid">
+            {%- for bfg_handle in bfg_handles -%}
+              {%- assign bfg_h = bfg_handle | strip -%}
+              {%- assign bfg_p = all_products[bfg_h] -%}
+              {%- if bfg_p.id != blank and bfg_p.available and bfg_p.requires_selling_plan == false -%}
+                {%- assign bfg_nr = bfg_nr | plus: 1 -%}
+                {%- assign bfg_v = bfg_p.selected_or_first_available_variant -%}
+                <li
+                  class="lt-bfg__karte"
+                  data-karte
+                  data-vid="{{ bfg_v.id }}"
+                  data-handle="{{ bfg_p.handle | escape }}"
+                  data-preis="{{ bfg_v.price | plus: 0 }}"
+                  data-titel="{{ bfg_p.title | escape }}"
+                >
+                  <button type="button" class="lt-bfg__wahl" data-waehlen aria-pressed="false" aria-label="{{ bfg_p.title | escape }} wählen">
+                    <span class="lt-bfg__bild">
+                      {%- if bfg_p.featured_image -%}
+                        <img
+                          src="{{ bfg_p.featured_image | image_url: width: 360 }}"
+                          srcset="{{ bfg_p.featured_image | image_url: width: 360 }} 360w, {{ bfg_p.featured_image | image_url: width: 540 }} 540w"
+                          sizes="(min-width: 990px) 200px, 45vw"
+                          width="360"
+                          height="360"
+                          alt="{{ bfg_p.featured_image.alt | default: bfg_p.title | escape }}"
+                          loading="{% if bfg_nr <= 4 %}eager{% else %}lazy{% endif %}"
+                        >
+                      {%- endif -%}
+                      <span class="lt-bfg__haken" aria-hidden="true">{%- render 'lt-bfb-icon', icon: 'check' -%}</span>
+                    </span>
+                    <span class="lt-bfg__name">{{ bfg_p.title | escape }}</span>
+                    <span class="lt-bfg__preis"><b>0 €</b> <s>{{ bfg_v.price | money }}</s></span>
+                  </button>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if section.settings.nmn_zeigen and bfg_nmn_v -%}
+            <div
+              class="lt-bfg__nmn"
+              data-karte
+              data-vid="{{ bfg_nmn_v.id }}"
+              data-handle="{{ bfg_nmn.handle | escape }}"
+              data-preis="{{ bfg_nmn_v.price | plus: 0 }}"
+              data-titel="{{ bfg_nmn.title | escape }} {{ bfg_nmn_v.title | escape }}"
+            >
+              {%- if bfg_nmn.featured_image -%}
+                <img
+                  class="lt-bfg__nmn-bild"
+                  src="{{ bfg_nmn.featured_image | image_url: width: 360 }}"
+                  width="360"
+                  height="360"
+                  alt="{{ bfg_nmn.featured_image.alt | default: bfg_nmn.title | escape }}"
+                  loading="lazy"
+                >
+              {%- endif -%}
+              <div class="lt-bfg__nmn-text">
+                <p class="lt-bfg__name">{{ bfg_nmn.title | escape }} {{ bfg_nmn_v.title | escape }}</p>
+                <p class="lt-bfg__forschung">Nur zu Forschungs- und Analysezwecken</p>
+                <p class="lt-bfg__preis"><b>0 €</b> <s>{{ bfg_nmn_v.price | money }}</s></p>
+              </div>
+              <button type="button" class="lt-bfg__dazu" data-waehlen aria-pressed="false" data-text-aus="Auswählen" data-text-an="Gewählt">Auswählen</button>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <aside class="lt-bfg__kasse" data-kasse aria-label="Dein Paket">
+          <ul class="lt-bfg__liste" data-liste></ul>
+          <div class="lt-bfg__summe">
+            <div aria-live="polite">
+              <p class="lt-bfg__gesamt"><b data-gesamt></b> <s data-gesamt-alt></s></p>
+              <p class="lt-bfg__spar" data-spar></p>
+            </div>
+            <button type="button" class="lt-bfg__knopf" data-kaufen disabled>Zur Kasse</button>
+          </div>
+          <p class="lt-bfg__fehler" data-fehler role="alert" hidden></p>
+        </aside>
+      </div>
+    </div>
+
+  </div>
+</lt-bf-geschenk>
+
+<style>
+  .lt-bfg { display: block; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); }
+  .lt-bfg__wrap { max-width: 1240px; margin: 0 auto; padding: var(--space-5) var(--space-4) 0; }
+  .lt-bfg [hidden] { display: none !important; }
+  .lt-bfg p { margin: 0; color: inherit; }
+
+  /* Zustand: Auswahl nur, solange die Aktion läuft */
+  .lt-bfg__an { display: none; }
+  html[data-lt-bw='on'][data-lt-bw-p2] .lt-bfg__an { display: block; }
+  html[data-lt-bw='on'][data-lt-bw-p2] .lt-bfg__aus { display: none; }
+  .lt-bfg__aus { padding: var(--space-5) 0 var(--space-8); }
+  .lt-bfg__aus .lt-bfg__knopf { margin-top: var(--space-5); }
+
+  /* Kopf */
+  .lt-bfg__deal { margin: 0 0 var(--space-4); padding: 20px 18px 18px; border-radius: var(--radius-lg); background: var(--color-dark); color: var(--color-paper); }
+  .lt-bfg__h1 { margin: 12px 0 0; color: inherit; font-family: var(--font-heading); font-weight: 500; }
+  .lt-bfg__zahl { display: block; font-size: clamp(44px, 14.5vw, 96px); line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+  .lt-bfg__zeile { display: block; margin-top: 10px; font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+  .lt-bfg .lt-bfg__sub { margin: 10px 0 0; font-size: 16px; line-height: 1.4; opacity: 0.85; }
+  .lt-bfg__zeit { display: flex; flex-direction: column; gap: 6px; margin: 18px 0 0; }
+  .lt-bfg__endet { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1; opacity: 0.85; }
+  .lt-bfg .lt-bfg__uhr b { font-size: 30px; }
+
+  /* Test: liegt fest im Paket */
+  .lt-bfg__test { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border: 1px solid var(--color-teal); border-radius: var(--radius-md); background: var(--color-white); }
+  .lt-bfg__test img { display: block; width: 84px; height: 84px; object-fit: contain; border-radius: var(--radius-sm); }
+  .lt-bfg__name { font-family: var(--font-heading); font-size: 17px; font-weight: 500; line-height: 1.25; }
+  .lt-bfg__preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .lt-bfg__preis b { font-size: 17px; font-weight: 700; }
+  .lt-bfg__preis s { font-size: 14px; color: var(--color-ink-muted); }
+
+  .lt-bfg .lt-bfg__schritt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: var(--space-5) 0 12px; font-family: var(--font-heading); font-size: 26px; font-weight: 500; line-height: 1.1; }
+  .lt-bfg__schritt span { font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--color-ink-muted); white-space: nowrap; }
+
+  /* Geschenk-Kacheln */
+  .lt-bfg__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .lt-bfg__karte { margin: 0; }
+  .lt-bfg__wahl { display: flex; flex-direction: column; width: 100%; height: 100%; margin: 0; padding: 8px 8px 12px; border: 1px solid var(--color-border-strong, var(--color-gray-200)); border-radius: var(--radius-md); background: var(--color-white); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  .lt-bfg__bild { position: relative; display: block; }
+  .lt-bfg__bild img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: var(--radius-sm); }
+  .lt-bfg__wahl .lt-bfg__name { display: block; margin: 8px 2px 0; font-size: 15px; }
+  .lt-bfg__wahl .lt-bfg__preis { margin: auto 2px 0; padding-top: 6px; }
+  .lt-bfg__haken { position: absolute; top: 6px; right: 6px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--color-teal); color: var(--color-ink); font-size: 18px; opacity: 0; transform: scale(0.6); transition: opacity 0.15s ease, transform 0.15s ease; }
+  .lt-bfg__haken--fest { position: static; opacity: 1; transform: none; }
+  .lt-bfg__karte.is-an .lt-bfg__wahl { border-color: var(--color-teal); box-shadow: 0 0 0 2px var(--color-teal); }
+  .lt-bfg__karte.is-an .lt-bfg__haken { opacity: 1; transform: none; }
+  .lt-bfg__wahl:focus-visible, .lt-bfg__dazu:focus-visible, .lt-bfg__knopf:focus-visible { outline: 2px solid var(--color-dark); outline-offset: 2px; }
+
+  /* NMN: eigener Block, als Geschenk wählbar */
+  .lt-bfg__nmn { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 12px 14px; margin: var(--space-6) 0 0; padding: 14px; border: 1px solid var(--color-border-strong, var(--color-gray-200)); border-radius: var(--radius-md); background: var(--color-light-warm, var(--color-white)); }
+  .lt-bfg__nmn.is-an { border-color: var(--color-teal); box-shadow: 0 0 0 2px var(--color-teal); }
+  .lt-bfg__nmn-bild { display: block; width: 84px; height: 84px; object-fit: contain; border-radius: var(--radius-sm); background: var(--color-white); }
+  .lt-bfg .lt-bfg__forschung { margin-top: 4px; font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); }
+  .lt-bfg__nmn .lt-bfg__preis { margin-top: 8px; }
+  .lt-bfg__dazu { grid-column: 1 / -1; height: 44px; margin: 0; border: 1px solid var(--color-dark); border-radius: var(--radius-full); background: transparent; color: var(--color-dark); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .lt-bfg__dazu[aria-pressed='true'] { background: var(--color-dark); color: var(--color-paper); }
+
+  /* Kasse: mobil als Leiste am unteren Rand */
+  .lt-bfg__kasse { position: sticky; bottom: 0; z-index: 5; margin: var(--space-5) calc(var(--space-4) * -1) 0; padding: 12px var(--space-4) calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--color-dark); color: var(--color-paper); }
+  .lt-bfg__liste { display: none; margin: 0 0 14px; padding: 0; list-style: none; }
+  .lt-bfg__liste li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 0; border-bottom: 1px solid rgba(247, 247, 244, 0.18); font-size: 15px; line-height: 1.3; }
+  .lt-bfg__liste b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lt-bfg__liste .is-gratis b { font-weight: 700; color: var(--color-teal); }
+  .lt-bfg__summe { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .lt-bfg__gesamt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-variant-numeric: tabular-nums; }
+  .lt-bfg__gesamt b { font-family: var(--font-heading); font-size: 26px; font-weight: 500; line-height: 1.1; }
+  .lt-bfg__gesamt s { font-size: 14px; opacity: 0.7; }
+  .lt-bfg .lt-bfg__spar { margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--color-teal); font-variant-numeric: tabular-nums; }
+  .lt-bfg__knopf { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 48px; margin: 0; padding: 0 22px; border: 0; border-radius: var(--radius-full); background: var(--color-teal); color: var(--color-ink); font-family: var(--font-body); font-size: 16px; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .lt-bfg__knopf:disabled { opacity: 0.55; cursor: default; }
+  .lt-bfg__knopf.is-laedt { opacity: 0.7; cursor: progress; }
+  .lt-bfg__knopf--dunkel { background: var(--color-dark); color: var(--color-paper); }
+  .lt-bfg .lt-bfg__fehler { margin-top: 10px; font-size: 14px; }
+
+  @media (min-width: 750px) {
+    .lt-bfg__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (min-width: 990px) {
+    .lt-bfg__wrap { padding: var(--space-7) var(--space-6) var(--space-8); }
+    .lt-bfg__deal { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-6); margin-bottom: var(--space-6); padding: 36px 40px; }
+    .lt-bfg__h1 { margin-top: 16px; }
+    .lt-bfg__zahl { font-size: 120px; }
+    .lt-bfg__zeile { margin-top: 12px; font-size: 44px; }
+    .lt-bfg .lt-bfg__sub { margin-top: 14px; font-size: 20px; }
+    .lt-bfg__zeit { margin: 0; gap: 10px; }
+    .lt-bfg .lt-bfg__uhr b { font-size: 48px; }
+    .lt-bfg .lt-bfg__uhr i { margin: 0 14px 0 6px; font-size: 13px; }
+    .lt-bfg__layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-7); align-items: start; }
+    .lt-bfg__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lt-bfg__nmn { grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; }
+    .lt-bfg__dazu { grid-column: auto; padding: 0 22px; }
+    .lt-bfg__kasse { top: var(--space-6); bottom: auto; margin: 0; padding: 22px; border-radius: var(--radius-lg); }
+    .lt-bfg__liste { display: block; }
+    .lt-bfg__summe { flex-direction: column; align-items: stretch; gap: 16px; }
+    .lt-bfg__knopf { height: 54px; font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lt-bfg__haken, .lt-bfg__wahl { transition: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    if (customElements.get('lt-bf-geschenk')) return;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function geld(cent) { return (cent / 100).toFixed(2).replace('.', ',') + ' €'; }
+    function kurz(titel) { return titel.replace(/\s+(Kapseln|Pulver|Spray)$/i, '').replace(/\s*\([^)]*\)/g, ''); }
+
+    class LtBfGeschenk extends HTMLElement {
+      connectedCallback() {
+        if (this.bereit) return;
+        this.bereit = true;
+        var self = this;
+
+        this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+        this.max = Number(this.dataset.max) || 2;
+        this.code = this.dataset.code || '';
+        this.test = {
+          id: Number(this.dataset.testId),
+          preis: Number(this.dataset.testPreis),
+          alt: Number(this.dataset.testAlt)
+        };
+
+        // Geschenke aus den Kacheln lesen
+        this.karten = {};
+        this.querySelectorAll('[data-karte]').forEach(function (k) {
+          self.karten[k.dataset.vid] = {
+            id: Number(k.dataset.vid),
+            handle: k.dataset.handle,
+            preis: Number(k.dataset.preis),
+            titel: k.dataset.titel,
+            el: k
+          };
+        });
+        this.wahl = [];
+        (this.dataset.vorauswahl || '').split(',').forEach(function (h) {
+          h = h.trim();
+          if (!h) return;
+          Object.keys(self.karten).forEach(function (vid) {
+            if (self.karten[vid].handle === h && self.wahl.length < self.max && self.wahl.indexOf(vid) < 0) self.wahl.push(vid);
+          });
+        });
+
+        this.addEventListener('click', this.klick.bind(this));
+        this.zeichne();
+        this.chatPlatz();
+      }
+
+      klick(e) {
+        var ziel = e.target.closest('[data-waehlen],[data-kaufen]');
+        if (!ziel || !this.contains(ziel)) return;
+        if (ziel.hasAttribute('data-kaufen')) { this.kaufen(); return; }
+        var vid = ziel.closest('[data-karte]').dataset.vid;
+        var i = this.wahl.indexOf(vid);
+        if (i >= 0) {
+          this.wahl.splice(i, 1);
+        } else {
+          // Dritte Wahl ersetzt die älteste: so tauscht man mit einem Tippen
+          if (this.wahl.length >= this.max) this.wahl.shift();
+          this.wahl.push(vid);
+        }
+        this.zeichne();
+      }
+
+      zeichne() {
+        var self = this;
+        Object.keys(this.karten).forEach(function (vid) {
+          var an = self.wahl.indexOf(vid) >= 0;
+          var k = self.karten[vid].el;
+          k.classList.toggle('is-an', an);
+          var w = k.querySelector('[data-waehlen]');
+          w.setAttribute('aria-pressed', an ? 'true' : 'false');
+          if (w.dataset.textAn) w.textContent = an ? w.dataset.textAn : w.dataset.textAus;
+        });
+        var zaehler = this.querySelector('[data-zaehler]');
+        if (zaehler) zaehler.textContent = this.wahl.length + ' von ' + this.max;
+
+        var gesamt = this.test.preis;
+        var alt = this.test.alt;
+        var zeilen = '<li><span>AGE &amp; DNA-Test</span><b>' + geld(this.test.preis) + '</b></li>';
+        this.wahl.forEach(function (vid) {
+          var g = self.karten[vid];
+          alt += g.preis;
+          zeilen += '<li class="is-gratis"><span>' + esc(kurz(g.titel)) + '</span><b>0 €</b></li>';
+        });
+        this.querySelector('[data-liste]').innerHTML = zeilen;
+        this.querySelector('[data-gesamt]').textContent = geld(gesamt);
+        this.querySelector('[data-gesamt-alt]').textContent = geld(alt);
+        this.querySelector('[data-spar]').textContent = 'Du sparst ' + geld(alt - gesamt);
+
+        var fehlt = this.max - this.wahl.length;
+        var knopf = this.querySelector('[data-kaufen]');
+        if (!knopf.classList.contains('is-laedt')) {
+          knopf.disabled = fehlt > 0;
+          knopf.textContent = fehlt > 0 ? 'Noch ' + fehlt + ' wählen' : 'Zur Kasse';
+        }
+      }
+
+      // Chat-Blase (Shopify Inbox) mobil über die Leiste heben, solange die Leiste im Bild ist.
+      // Nutzt die Variable aus snippets/lt-chat-guard.liquid.
+      chatPlatz() {
+        var kasse = this.querySelector('[data-kasse]');
+        if (!kasse || !('IntersectionObserver' in window)) return;
+        var mq = window.matchMedia('(max-width: 989px)');
+        var root = document.documentElement;
+        var imBild = false;
+        function setze() {
+          var hoch = imBild && mq.matches && kasse.offsetHeight > 0 ? kasse.offsetHeight - 8 : 0;
+          root.style.setProperty('--lt-chat-lift', hoch + 'px');
+        }
+        new IntersectionObserver(function (es) {
+          es.forEach(function (en) { imBild = en.isIntersecting; });
+          setze();
+        }).observe(kasse);
+        window.addEventListener('resize', setze);
+      }
+
+      senden(pfad, daten) {
+        return fetch(this.wurzel + pfad, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(daten)
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (j) {
+            if (!res.ok) throw new Error(j.description || j.message || 'Fehler');
+            return j;
+          });
+        });
+      }
+
+      kaufen() {
+        var self = this;
+        var bw = window.LTBlackWeek;
+        if (!bw || !bw.on || this.wahl.length < this.max) return;
+        var knopf = this.querySelector('[data-kaufen]');
+        if (knopf.classList.contains('is-laedt')) return;
+        var fehler = this.querySelector('[data-fehler]');
+        fehler.hidden = true;
+        knopf.classList.add('is-laedt');
+        knopf.disabled = true;
+
+        var items = [{ id: this.test.id, quantity: 1 }];
+        this.wahl.forEach(function (vid) { items.push({ id: Number(vid), quantity: 1 }); });
+
+        // Warenkorb leeren: an der Kasse soll genau dieses Paket stehen, sonst verschenkt
+        // Shopify womöglich ein anderes Produkt als das gewählte.
+        this.senden('cart/clear.js', {}).then(function () {
+          return self.senden('cart/add.js', { items: items });
+        }).then(function () {
+          window.location.href = self.code
+            ? self.wurzel + 'discount/' + encodeURIComponent(self.code) + '?redirect=' + encodeURIComponent('/checkout')
+            : self.wurzel + 'checkout';
+        }).catch(function (err) {
+          knopf.classList.remove('is-laedt');
+          self.zeichne();
+          fehler.textContent = (err && err.message && err.message !== 'Fehler') ? err.message : 'Das hat nicht geklappt. Bitte versuch es noch einmal.';
+          fehler.hidden = false;
+        });
+      }
+    }
+
+    customElements.define('lt-bf-geschenk', LtBfGeschenk);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "BF Geschenk-Seite",
+  "tag": "section",
+  "class": "lt-bf-geschenk-section",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "handles",
+      "label": "Geschenke (Handles mit Komma, in Reihenfolge)",
+      "default": "nad-booster,spermidin-kapseln,resveratrol-kapseln,fisetin-kapseln,caakg-kapseln,kreatin-monohydrat-pulver,hyaluron,betain-tmg-kapseln,vitamin-d3-k2-spray,vitamin-b-komplex-kapseln,schlafspray-mit-melatonin,astaxanthin-kapseln"
+    },
+    {
+      "type": "text",
+      "id": "vorauswahl",
+      "label": "Vorbelegte Geschenke (2 Handles mit Komma)",
+      "default": "nad-booster,spermidin-kapseln"
+    },
+    {
+      "type": "text",
+      "id": "code",
+      "label": "Rabattcode für den Test",
+      "default": "TESTPAKET50"
+    },
+    {
+      "type": "number",
+      "id": "rabatt",
+      "label": "Rabatt des Codes auf den Test in Euro",
+      "default": 50
+    },
+    {
+      "type": "checkbox",
+      "id": "nmn_zeigen",
+      "label": "NMN als eigenen Geschenk-Block zeigen",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "nmn_groesse",
+      "label": "NMN-Größe als Geschenk (Variantenname)",
+      "default": "30 g"
+    },
+    {
+      "type": "text",
+      "id": "text_nach",
+      "label": "Text nach dem Ende",
+      "default": "Die Aktion ist vorbei. Es gelten wieder die normalen Preise."
+    }
+  ]
+}
+{% endschema %}
