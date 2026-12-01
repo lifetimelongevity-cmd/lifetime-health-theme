@@ -97,7 +97,7 @@ seite = '''<!doctype html>
     return Promise.resolve({ ok: true, json: function () { return Promise.resolve(String(url).indexOf('cart.js') > -1 ? { items: [] } : {}); } });
   };
 </script>
-<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-start="%(start)s" data-paare="%(paare)s" data-stufen="%(stufen_data)s">
+<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-start="%(start)s" data-passt-text="%(passt_text)s" data-paare="%(paare)s" data-stufen="%(stufen_data)s">
   <div class="lt-bdl__wrap">
     <div class="lt-bdl__kopf">
       <div class="crs-heading-stack crs-heading-stack--align-left crs-heading-stack--headline-lg">
@@ -137,6 +137,6 @@ seite = '''<!doctype html>
 ''' % dict(r=' / '.join('%d %% ab %d' % (pct, ab) for ab, pct in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join('%d:%d' % x for x in r),
            start=e(start), heading=e(st.get('heading') or 'Stell dir dein Bundle zusammen'),
            sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '',
-           karten='\n'.join(karten), plaetze=plaetze, paare=e(paare), plus=icon('plus'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
+           karten='\n'.join(karten), plaetze=plaetze, paare=e(paare), passt_text=e(next(x for x in schema['settings'] if x.get('id') == 'passt_text')['default']), plus=icon('plus'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
 (SEITE / 'vorschau-minimal.html').write_text(seite, encoding='utf-8')
 print('vorschau-minimal.html geschrieben,', len(karten), 'Produkte, Stufen', r, '· Vorauswahl:', start or 'keine')

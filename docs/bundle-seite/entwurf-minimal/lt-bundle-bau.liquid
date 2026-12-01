@@ -37,8 +37,12 @@
   Was passt zusammen (BJ 01.12.2026): Setting paare, je Zeile zwei Handles, wichtigste zuerst.
   Quelle der ersten 13 Paare sind die sechs Themen-Bundles im Shop und die drei Stapel der
   Produktiv-Seite, die letzten drei sind ein Vorschlag (Knochen, Methylierung, Haut).
-  - Ist ein Partner gewählt und der andere offen, trägt die offene Kachel „Passt zu …“ auf dem
-    Bild. Höchstens drei Kacheln gleichzeitig, in der Rangfolge der Zeilen.
+  - Ist ein Partner gewählt und der andere offen, trägt die offene Kachel auf dem Bild eine
+    mintfarbene Marke in zwei Zeilen: „Hohe Synergie“ (Setting passt_text) und „mit Spermidin“.
+    Höchstens drei Kacheln gleichzeitig, in der Rangfolge der Zeilen. Beleg für „Hohe Synergie“
+    je Paar ist offener Input von BJ.
+  - Die NMN-Kachel trägt die Synergie-Aussage nie, dort steht „Passt gut zu …“
+    (VSW-Vergleich: keine Wirkung).
   - Der beste Vorschlag liegt blass mit Plus im nächsten offenen Platz der Kasse, ein Tipp nimmt
     ihn dazu.
   - NMN ist nie der Grund („Passt zu NMN“ gibt es nicht), und NMN und NAD⁺ werden nie
@@ -89,6 +93,7 @@
   data-versand-kosten="{{ bdl_ship[0] | plus: 0 }}"
   data-versand-frei="{{ bdl_ship[1] | plus: 0 }}"
   data-start="{{ section.settings.start_auswahl | escape }}"
+  data-passt-text="{{ section.settings.passt_text | default: 'Hohe Synergie' | escape }}"
   data-paare="{{ section.settings.paare | newline_to_br | strip_newlines | replace: '<br />', ',' | remove: ' ' | escape }}"
   data-stufen="{{ bdl_m1 }}:{{ bdl_r1 }},{{ bdl_m2 }}:{{ bdl_r2 }},{{ bdl_m3 }}:{{ bdl_r3 }}"
 >
@@ -291,22 +296,24 @@
   }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { box-shadow: 0 0 0 2px var(--color-paper); }
   .lt-bdl__haken svg { visibility: hidden; }
-  /* Passt zur Auswahl: mintgetönte Zeile auf dem Bild, höchstens drei Kacheln gleichzeitig */
+  /* Passt zur Auswahl: mintfarbene Marke auf dem Bild, zwei Zeilen, höchstens drei Kacheln gleichzeitig */
   .lt-bdl__passt {
     position: absolute;
     left: var(--space-2);
     bottom: var(--space-2);
+    display: flex;
+    flex-direction: column;
     max-width: calc(100% - 2 * var(--space-2));
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
-    background: var(--color-benefit-bg);
+    background: var(--color-teal);
     color: var(--color-ink);
     font-family: var(--font-body);
-    font-size: 12px;
-    line-height: 1.3;
     text-align: left;
     animation: lt-bdl-preis 0.3s ease-out;
   }
+  .lt-bdl__passt span:first-child { font-size: 15px; line-height: 1.2; }
+  .lt-bdl__passt span:last-child { font-size: 12px; line-height: 1.3; }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { border-color: var(--color-dark); background: var(--color-dark); }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken svg { visibility: visible; }
   .lt-bdl__name { margin: var(--space-2) 0 0; font-size: 15px; font-weight: var(--weight-medium); line-height: 1.3; color: var(--color-ink); }
@@ -316,7 +323,8 @@
   .lt-bdl__preis s { font-size: 12px; color: var(--color-ink-muted); }
   .lt-bdl__preis s:empty { display: none; }
   .lt-bdl__preis .is-neu { animation: lt-bdl-preis 0.3s ease-out; }
-  @keyframes lt-bdl-preis { from { transform: translateY(-5px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  /* Nur Bewegung, keine Deckkraft: Bleibt die Animation einmal stehen, sind Preis und Marke trotzdem lesbar */
+  @keyframes lt-bdl-preis { from { transform: translateY(-5px); } to { transform: translateY(0); } }
   .lt-bdl__grund,
   .lt-bdl__forschung { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
   .lt-bdl__grund:empty { display: none; }
@@ -404,7 +412,7 @@
   .lt-bdl__platz.is-naechste span { color: var(--color-ink); }
   .lt-bdl__platz.is-neu i { animation: lt-bdl-rein 0.25s ease-out; }
   .lt-bdl__platz.is-erreicht span { animation: lt-bdl-stufe 0.45s ease-out; }
-  @keyframes lt-bdl-rein { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes lt-bdl-rein { from { transform: scale(0.6); } to { transform: scale(1); } }
   @keyframes lt-bdl-stufe { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
   .lt-bdl__platz.is-mehr i { border: 0; font-size: 12px; color: var(--color-ink-muted); }
   .lt-bdl__mein { display: none; }
@@ -578,6 +586,7 @@
         this.paare = (this.dataset.paare || '').split(',').map(function (x) { return x.split('+'); })
           .filter(function (x) { return x.length === 2 && x[0] && x[1]; });
         this.plus = (this.querySelector('[data-icon-plus]') || {}).innerHTML || '';
+        this.passtText = this.dataset.passtText || 'Hohe Synergie';
 
         this.addEventListener('click', this.klick.bind(this));
         this.chatPlatz();
@@ -757,7 +766,10 @@
           k.classList.toggle('is-gewaehlt', an);
           var tipp = tipps.filter(function (t) { return t.p === p; })[0];
           var passt = k.querySelector('[data-passt]');
-          passt.textContent = tipp ? 'Passt zu ' + kurz(tipp.grund.titel) : '';
+          // NMN trägt die Synergie-Aussage nie (VSW-Vergleich: keine Wirkung), dort steht „Passt gut zu …“
+          passt.innerHTML = !tipp ? '' : p.handle === NMN
+            ? '<span>Passt gut</span><span>zu ' + esc(kurz(tipp.grund.titel)) + '</span>'
+            : '<span>' + esc(self.passtText) + '</span><span>mit ' + esc(kurz(tipp.grund.titel)) + '</span>';
           passt.hidden = !tipp;
           k.querySelector('[data-waehlen]').setAttribute('aria-pressed', an ? 'true' : 'false');
           // Gewählt: Preis in der geltenden Stufe. Offen: Preis als nächstes Produkt (Stufe bei einem Stück mehr).
@@ -1020,6 +1032,13 @@
       "label": "Passt zusammen",
       "info": "Je Zeile: handle + handle, wichtigste zuerst. NMN und NAD⁺ nie zusammen.",
       "default": "lifetime-nmn + resveratrol-kapseln\nresveratrol-kapseln + spermidin-kapseln\nspermidin-kapseln + fisetin-kapseln\ncaakg-kapseln + kreatin-monohydrat-pulver\nnad-booster + spermidin-kapseln\nspermidin-kapseln + caakg-kapseln\nresveratrol-kapseln + caakg-kapseln\nlifetime-nmn + caakg-kapseln\nnad-booster + fisetin-kapseln\nresveratrol-kapseln + kreatin-monohydrat-pulver\nbetain-tmg-kapseln + resveratrol-kapseln\nlifetime-nmn + betain-tmg-kapseln\nlifetime-nmn + kreatin-monohydrat-pulver\nvitamin-d3-k2-spray + caakg-kapseln\nvitamin-b-komplex-kapseln + betain-tmg-kapseln\nhyaluron + astaxanthin-kapseln"
+    },
+    {
+      "type": "text",
+      "id": "passt_text",
+      "label": "Hinweis bei passenden Produkten",
+      "info": "Erste Zeile der Marke, darunter steht „mit Produkt“. NMN zeigt stattdessen „Passt gut“.",
+      "default": "Hohe Synergie"
     },
     {
       "type": "text",
