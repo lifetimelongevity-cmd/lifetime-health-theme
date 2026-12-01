@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vorschau: Bundle-Baukasten (0 % / 10 % / 20 %)</title>
+<title>Vorschau: Bundle-Baukasten (10 % ab 2 / 20 % ab 3)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
 <style>/* =============================================================
@@ -4201,7 +4201,7 @@ iframe#dummy-chat-button-iframe {
     return Promise.resolve({ ok: true, json: function () { return Promise.resolve(String(url).indexOf('cart.js') > -1 ? { items: [] } : {}); } });
   };
 </script>
-<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-vorauswahl="true" data-stufen="0,10,20">
+<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-vorauswahl="true" data-stufen="2:10,3:20">
   <div class="lt-bdl__wrap">
     <div class="lt-bdl__inhalt">
       <div class="lt-bdl__kopf">
@@ -4763,9 +4763,13 @@ iframe#dummy-chat-button-iframe {
     var SPEICHER = 'lt_bdl_auswahl';
     var MAX_JE_PRODUKT = 9;
 
-    // Prozente je Stückzahl (1, 2, ab 3) aus data-stufen, also aus den Section-Settings.
-    var STUFEN = [0, 0, 0];
-    function stufe(n) { return n >= 3 ? STUFEN[2] : n === 2 ? STUFEN[1] : n === 1 ? STUFEN[0] : 0; }
+    // Stufen aus data-stufen ("ab:prozent,…"), also aus den Section-Settings. Es gilt die höchste erreichte.
+    var STUFEN = [];
+    function stufe(n) {
+      var pct = 0;
+      STUFEN.forEach(function (s) { if (n >= s.ab && s.pct > pct) pct = s.pct; });
+      return pct;
+    }
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -4780,8 +4784,10 @@ iframe#dummy-chat-button-iframe {
         var self = this;
 
         this.symbol = this.dataset.symbol || '€';
-        STUFEN = (this.dataset.stufen || '').split(',').map(function (x) { return Number(x) || 0; });
-        while (STUFEN.length < 3) STUFEN.push(0);
+        STUFEN = (this.dataset.stufen || '').split(',').map(function (x) {
+          var t = x.split(':');
+          return { ab: Number(t[0]) || 0, pct: Number(t[1]) || 0 };
+        }).filter(function (s) { return s.ab > 0 && s.pct > 0; });
         this.versandKosten = Number(this.dataset.versandKosten) || 0;
         this.versandFrei = Number(this.dataset.versandFrei) || 0;
         this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
@@ -5030,14 +5036,18 @@ iframe#dummy-chat-button-iframe {
           });
         });
 
-        // Nächste Stufe: die kleinste Stückzahl über der Auswahl, für die es einen Rabatt gibt
+        // Geltende Stufe: die höchste erreichte. Nächste Stufe: die kleinste Stückzahl über der Auswahl.
+        var aktivAb = 0;
         var naechste = 0;
-        for (var i = r.nGesamt + 1; i <= 3 && !naechste; i++) { if (stufe(i) > 0) naechste = i; }
+        STUFEN.forEach(function (st) {
+          if (st.ab <= r.nGesamt && st.ab > aktivAb) aktivAb = st.ab;
+          if (st.ab > r.nGesamt && (!naechste || st.ab < naechste)) naechste = st.ab;
+        });
         this.querySelectorAll('[data-stufe]').forEach(function (el) {
           var ab = Number(el.dataset.stufe);
           var erreicht = r.nGesamt >= ab;
           // Mint trägt nur die Stufe, die gerade gilt (BJ 26.11.2026: weniger Grün)
-          el.classList.toggle('is-an', ab === Math.min(r.nGesamt, 3));
+          el.classList.toggle('is-an', ab === aktivAb);
           el.classList.toggle('is-naechste', ab === naechste);
           var noch = el.querySelector('[data-noch]');
           if (noch) noch.textContent = erreicht ? (ab === 1 ? '1 Produkt' : 'ab ' + ab) : 'noch ' + (ab - r.nGesamt);

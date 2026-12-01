@@ -2,7 +2,8 @@
 """
 Baut die statische Vorschau des Bundle-Baukastens (sections/lt-bundle-bau.liquid).
 
-Aufruf aus lifetime-health-theme/:  python3 docs/bundle-seite/baue-vorschau.py [r1 r2 r3]
+Aufruf aus lifetime-health-theme/:  python3 docs/bundle-seite/baue-vorschau.py [ab:prozent …] [--ziel datei.html]
+  ohne Stufen: die Stufen aus templates/page.bundle.json; Beispiel: 2:10 3:20 4:25 --ziel vorschau-3-stufen.html
 Ergebnis: docs/bundle-seite/vorschau.html, ansehen unter
           http://localhost:8789/bundle-seite/vorschau.html (Handy 375, Desktop 1280).
 
@@ -29,14 +30,17 @@ def icon(name):
             'fill="currentColor" aria-hidden="true" focusable="false">' + d + '</svg>')
 
 st = tpl['settings']
-r = [int(x) for x in sys.argv[1:4]] if len(sys.argv) >= 4 else [st.get('rabatt_1', 0), st.get('rabatt_2', 10), st.get('rabatt_3', 20)]
+args = sys.argv[1:]
+ziel = 'vorschau.html'
+if '--ziel' in args:
+    ziel = args[args.index('--ziel') + 1]
+    args = args[:args.index('--ziel')]
+stufen_roh = [tuple(int(y) for y in x.split(':')) for x in args] or [(st['menge_%d' % i], st['rabatt_%d' % i]) for i in (1, 2, 3)]
+r = [(ab, pct) for ab, pct in stufen_roh if pct > 0]
 e = html.escape
 geld = lambda c: ('%d,%02d €' % (c // 100, c % 100))
 nach_handle = {p['handle']: p for p in produkte}
-labels = ['1 Produkt', '2 Produkte', 'ab 3 Produkten']
-
-stufen = ''.join('<li class="lt-bdl__stufe" data-stufe="%d"><b>%d&nbsp;%%</b><span>%s</span></li>' % (i + 1, r[i], labels[i]) for i in range(3) if r[i] > 0)
-pillen = ''.join('<li data-stufe="%d"><b>%d&nbsp;%%</b><span data-noch></span></li>' % (i + 1, r[i]) for i in range(3) if r[i] > 0)
+pillen = ''.join('<li data-stufe="%d"><b>%d&nbsp;%%</b><span data-noch></span></li>' % (ab, pct) for ab, pct in r)
 stapel = ''.join('<button type="button" class="lt-bdl__stapel-karte" data-stapel="%s" aria-pressed="false" hidden></button>' % e(tpl['blocks'][k]['settings']['items']) for k in tpl['block_order'])
 
 karten = []
@@ -133,9 +137,9 @@ seite = '''<!doctype html>
 %(js)s</script>
 </body>
 </html>
-''' % dict(r=' / '.join('%d %%' % x for x in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join(str(x) for x in r),
+''' % dict(r=' / '.join('%d %% ab %d' % (pct, ab) for ab, pct in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join('%d:%d' % x for x in r),
            heading=e(st.get('heading') or 'Stell dir dein Bundle zusammen'),
-           sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '', stufen=stufen, stapel=stapel,
+           sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '', stapel=stapel,
            karten='\n'.join(karten), pillen=pillen, truck=icon('truck'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
-(ORDNER / 'vorschau.html').write_text(seite, encoding='utf-8')
-print('vorschau.html geschrieben,', len(karten), 'Produkte, Stufen', r)
+(ORDNER / ziel).write_text(seite, encoding='utf-8')
+print(ziel, 'geschrieben,', len(karten), 'Produkte, Stufen', r)

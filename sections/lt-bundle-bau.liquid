@@ -6,7 +6,8 @@
   Der Mengenrabatt selbst kommt von Shopify (automatische Rabatte auf die Kollektionen
   naehrstoffe, nmn, bundles). Diese Seite rechnet ihn nur vor: Stufe nach Stückzahl über alle
   gewählten Produkte, Rabatt je Zeile gerundet, Versandschwelle nach Rabatt aus
-  snippets/lt-shipping-rule.liquid. Die Prozente stehen in den Settings rabatt_1 bis rabatt_3
+  snippets/lt-shipping-rule.liquid. Bis zu drei Stufen stehen in den Settings (menge_1 bis
+  menge_3 = ab welcher Stückzahl, rabatt_1 bis rabatt_3 = Prozent, 0 blendet die Stufe aus)
   und müssen zu den Rabatten in Shopify passen, sonst zeigt die Seite Preise, die die Kasse
   nicht hält. Der Knopf gleicht den Warenkorb mit der Auswahl ab (Einmalkauf) und führt zur
   Kasse.
@@ -28,6 +29,9 @@
   assign bdl_ship = bdl_ship | split: '|'
   assign bdl_rabatt_kollektionen = 'naehrstoffe,nmn,bundles' | split: ','
   assign bdl_heading = section.settings.heading | default: 'Stell dir dein Bundle zusammen'
+  assign bdl_m1 = section.settings.menge_1 | plus: 0
+  assign bdl_m2 = section.settings.menge_2 | plus: 0
+  assign bdl_m3 = section.settings.menge_3 | plus: 0
   assign bdl_r1 = section.settings.rabatt_1 | plus: 0
   assign bdl_r2 = section.settings.rabatt_2 | plus: 0
   assign bdl_r3 = section.settings.rabatt_3 | plus: 0
@@ -40,7 +44,7 @@
   data-versand-kosten="{{ bdl_ship[0] | plus: 0 }}"
   data-versand-frei="{{ bdl_ship[1] | plus: 0 }}"
   data-vorauswahl="{{ section.settings.vorauswahl }}"
-  data-stufen="{{ bdl_r1 }},{{ bdl_r2 }},{{ bdl_r3 }}"
+  data-stufen="{{ bdl_m1 }}:{{ bdl_r1 }},{{ bdl_m2 }}:{{ bdl_r2 }},{{ bdl_m3 }}:{{ bdl_r3 }}"
 >
   <div class="lt-bdl__wrap">
 
@@ -159,9 +163,9 @@
 
         <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
           <ol class="lt-bdl__pillen" aria-label="Rabattstufen">
-            {%- if bdl_r1 > 0 -%}<li data-stufe="1"><b>{{ bdl_r1 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
-            {%- if bdl_r2 > 0 -%}<li data-stufe="2"><b>{{ bdl_r2 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
-            {%- if bdl_r3 > 0 -%}<li data-stufe="3"><b>{{ bdl_r3 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
+            {%- if bdl_r1 > 0 -%}<li data-stufe="{{ bdl_m1 }}"><b>{{ bdl_r1 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
+            {%- if bdl_r2 > 0 -%}<li data-stufe="{{ bdl_m2 }}"><b>{{ bdl_r2 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
+            {%- if bdl_r3 > 0 -%}<li data-stufe="{{ bdl_m3 }}"><b>{{ bdl_r3 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
           </ol>
           <ul class="lt-bdl__liste" data-liste></ul>
           <p class="lt-bdl__extra" data-extra hidden></p>
@@ -505,9 +509,13 @@
     var SPEICHER = 'lt_bdl_auswahl';
     var MAX_JE_PRODUKT = 9;
 
-    // Prozente je Stückzahl (1, 2, ab 3) aus data-stufen, also aus den Section-Settings.
-    var STUFEN = [0, 0, 0];
-    function stufe(n) { return n >= 3 ? STUFEN[2] : n === 2 ? STUFEN[1] : n === 1 ? STUFEN[0] : 0; }
+    // Stufen aus data-stufen ("ab:prozent,…"), also aus den Section-Settings. Es gilt die höchste erreichte.
+    var STUFEN = [];
+    function stufe(n) {
+      var pct = 0;
+      STUFEN.forEach(function (s) { if (n >= s.ab && s.pct > pct) pct = s.pct; });
+      return pct;
+    }
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -522,8 +530,10 @@
         var self = this;
 
         this.symbol = this.dataset.symbol || '€';
-        STUFEN = (this.dataset.stufen || '').split(',').map(function (x) { return Number(x) || 0; });
-        while (STUFEN.length < 3) STUFEN.push(0);
+        STUFEN = (this.dataset.stufen || '').split(',').map(function (x) {
+          var t = x.split(':');
+          return { ab: Number(t[0]) || 0, pct: Number(t[1]) || 0 };
+        }).filter(function (s) { return s.ab > 0 && s.pct > 0; });
         this.versandKosten = Number(this.dataset.versandKosten) || 0;
         this.versandFrei = Number(this.dataset.versandFrei) || 0;
         this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
@@ -772,14 +782,18 @@
           });
         });
 
-        // Nächste Stufe: die kleinste Stückzahl über der Auswahl, für die es einen Rabatt gibt
+        // Geltende Stufe: die höchste erreichte. Nächste Stufe: die kleinste Stückzahl über der Auswahl.
+        var aktivAb = 0;
         var naechste = 0;
-        for (var i = r.nGesamt + 1; i <= 3 && !naechste; i++) { if (stufe(i) > 0) naechste = i; }
+        STUFEN.forEach(function (st) {
+          if (st.ab <= r.nGesamt && st.ab > aktivAb) aktivAb = st.ab;
+          if (st.ab > r.nGesamt && (!naechste || st.ab < naechste)) naechste = st.ab;
+        });
         this.querySelectorAll('[data-stufe]').forEach(function (el) {
           var ab = Number(el.dataset.stufe);
           var erreicht = r.nGesamt >= ab;
           // Mint trägt nur die Stufe, die gerade gilt (BJ 26.11.2026: weniger Grün)
-          el.classList.toggle('is-an', ab === Math.min(r.nGesamt, 3));
+          el.classList.toggle('is-an', ab === aktivAb);
           el.classList.toggle('is-naechste', ab === naechste);
           var noch = el.querySelector('[data-noch]');
           if (noch) noch.textContent = erreicht ? (ab === 1 ? '1 Produkt' : 'ab ' + ab) : 'noch ' + (ab - r.nGesamt);
@@ -923,22 +937,21 @@
     {
       "type": "header",
       "content": "Mengenrabatt",
-      "info": "Muss zu den automatischen Rabatten in Shopify passen. 0 blendet die Stufe aus."
+      "info": "Muss zu den automatischen Rabatten in Shopify passen. Rabatt 0 blendet die Stufe aus."
+    },
+    {
+      "type": "range",
+      "id": "menge_1",
+      "label": "Stufe 1: ab Stückzahl",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 2
     },
     {
       "type": "range",
       "id": "rabatt_1",
-      "label": "Rabatt bei 1 Produkt",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "%",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "rabatt_2",
-      "label": "Rabatt bei 2 Produkten",
+      "label": "Stufe 1: Rabatt",
       "min": 0,
       "max": 50,
       "step": 5,
@@ -947,13 +960,41 @@
     },
     {
       "type": "range",
-      "id": "rabatt_3",
-      "label": "Rabatt ab 3 Produkten",
+      "id": "menge_2",
+      "label": "Stufe 2: ab Stückzahl",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "rabatt_2",
+      "label": "Stufe 2: Rabatt",
       "min": 0,
       "max": 50,
       "step": 5,
       "unit": "%",
       "default": 20
+    },
+    {
+      "type": "range",
+      "id": "menge_3",
+      "label": "Stufe 3: ab Stückzahl",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "rabatt_3",
+      "label": "Stufe 3: Rabatt",
+      "min": 0,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": 0
     },
     {
       "type": "textarea",
