@@ -4323,14 +4323,15 @@ iframe#dummy-chat-button-iframe {
       <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
         <div class="lt-bdl__stand">
           <ol class="lt-bdl__plaetze" data-plaetze aria-hidden="true"><li class="lt-bdl__platz"><i></i><span></span></li><li class="lt-bdl__platz"><i></i><span>−10&nbsp;%</span></li><li class="lt-bdl__platz"><i></i><span>−20&nbsp;%</span></li><li class="lt-bdl__platz"><i></i><span>−25&nbsp;%</span></li></ol>
-          <div class="lt-bdl__zahl">
+          <p class="lt-bdl__zahl">
             <b class="lt-bdl__gesamt" data-gesamt></b>
-            <p class="lt-bdl__neben"><s data-gesamt-alt></s><span data-versand></span></p>
-          </div>
+            <s class="lt-bdl__statt" data-gesamt-alt></s>
+          </p>
         </div>
         <p class="lt-bdl__status" data-status aria-live="polite"></p>
         <p class="lt-bdl__extra" data-extra hidden></p>
         <button type="button" class="lt-bdl__knopf" data-kaufen disabled>Zur Kasse</button>
+        <p class="lt-bdl__sicher"><span data-versand></span>90 Tage Rückgabe</p>
         <p class="lt-bdl__fehler" data-fehler role="alert" hidden></p>
       </aside>
     </div>
@@ -4426,12 +4427,12 @@ iframe#dummy-chat-button-iframe {
     bottom: 0;
     z-index: 999;
     margin: 0 calc(-1 * var(--space-4));
-    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--color-border-strong);
     background: var(--color-white);
     color: var(--color-ink);
   }
-  .lt-bdl__stand { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); }
+  .lt-bdl__stand { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); }
 
   /* Plätze: je gewähltem Produkt füllt sich einer, darunter steht die Stufe */
   .lt-bdl__plaetze { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
@@ -4459,12 +4460,18 @@ iframe#dummy-chat-button-iframe {
   }
   .lt-bdl__platz span:empty { visibility: hidden; }
   .lt-bdl__platz.is-an span { background: var(--color-benefit-bg); color: var(--color-ink); }
+  /* Der nächste offene Platz ist das Ziel: dunkler Ring, Stufe in Textfarbe */
+  .lt-bdl__platz.is-naechste i { border-color: var(--color-dark); }
+  .lt-bdl__platz.is-naechste span { color: var(--color-ink); }
+  .lt-bdl__platz.is-neu i { animation: lt-bdl-rein 0.25s ease-out; }
+  .lt-bdl__platz.is-erreicht span { animation: lt-bdl-stufe 0.45s ease-out; }
+  @keyframes lt-bdl-rein { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes lt-bdl-stufe { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
   .lt-bdl__platz.is-mehr i { display: flex; align-items: center; justify-content: center; border: 0; font-size: 12px; font-style: normal; color: var(--color-ink-muted); }
 
-  .lt-bdl__zahl { min-width: 0; text-align: right; }
-  .lt-bdl__gesamt { display: block; font-family: var(--font-heading); font-size: var(--text-h2); font-weight: var(--weight-medium); line-height: 32px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .lt-bdl__neben { display: flex; justify-content: flex-end; gap: var(--space-2); margin: var(--space-1) 0 0; padding: 3px 0; font-size: 12px; line-height: 1; color: var(--color-ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .lt-bdl__neben :empty { display: none; }
+  .lt-bdl__zahl { min-width: 0; margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lt-bdl__gesamt { display: block; font-family: var(--font-heading); font-size: var(--text-h2); font-weight: var(--weight-medium); line-height: 32px; }
+  .lt-bdl__statt { display: block; margin: var(--space-1) 0 0; padding: 3px 0; font-size: 12px; line-height: 1; color: var(--color-ink-muted); }
   .lt-bdl__kasse.is-leer .lt-bdl__zahl { visibility: hidden; }
   .lt-bdl__status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lt-bdl__extra { margin: 0 0 var(--space-2); font-size: 12px; color: var(--color-ink-muted); }
@@ -4490,12 +4497,13 @@ iframe#dummy-chat-button-iframe {
   }
   .lt-bdl__knopf:disabled { opacity: 0.45; cursor: default; }
   .lt-bdl__knopf.is-laedt { opacity: 0.7; cursor: progress; }
+  .lt-bdl__sicher { margin: var(--space-2) 0 0; font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); text-align: center; }
   .lt-bdl__fehler { margin: var(--space-2) 0 0; font-size: 12px; color: var(--color-promo); }
 
   .lt-bdl button:focus-visible { outline: 2px solid var(--color-teal-dark); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .lt-bdl * { transition: none !important; }
+    .lt-bdl * { transition: none !important; animation: none !important; }
   }
 
   @media (min-width: 600px) {
@@ -4513,9 +4521,10 @@ iframe#dummy-chat-button-iframe {
     .lt-bdl__plaetze { gap: var(--space-2); }
     .lt-bdl__platz { flex: 1 1 0; width: auto; min-width: 0; gap: var(--space-2); }
     .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; }
-    .lt-bdl__zahl { text-align: left; }
+    .lt-bdl__zahl { display: flex; align-items: baseline; gap: var(--space-2); text-align: left; }
     .lt-bdl__gesamt { font-size: var(--text-h1); line-height: 1.1; }
-    .lt-bdl__neben { justify-content: flex-start; margin-top: var(--space-2); padding: 0; }
+    .lt-bdl__statt { margin: 0; padding: 0; font-size: 15px; }
+    .lt-bdl__sicher { margin-top: var(--space-3); }
     .lt-bdl__kasse.is-leer .lt-bdl__zahl { display: none; }
     .lt-bdl__knopf { height: 52px; }
   }
@@ -4784,12 +4793,18 @@ iframe#dummy-chat-button-iframe {
         var html = '';
         for (var i = 1; i <= plaetze; i++) {
           var voll = i <= bilder.length;
-          html += '<li class="lt-bdl__platz' + (voll ? ' is-voll' : '') + (i === aktivAb ? ' is-an' : '') + '">' +
+          html += '<li class="lt-bdl__platz' + (voll ? ' is-voll' : '') + (i === aktivAb ? ' is-an' : '') +
+            (naechste && i === naechste.ab ? ' is-naechste' : '') +
+            (voll && this.vorN !== undefined && i > this.vorN ? ' is-neu' : '') +
+            (i === aktivAb && this.vorAb !== undefined && aktivAb > this.vorAb ? ' is-erreicht' : '') + '">' +
             '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') + '</i>' +
             '<span>' + (jeAb[i] ? '−' + jeAb[i] + ' %' : '') + '</span></li>';
         }
         if (bilder.length > plaetze) html += '<li class="lt-bdl__platz is-mehr"><i>+' + (bilder.length - plaetze) + '</i><span></span></li>';
         this.querySelector('[data-plaetze]').innerHTML = html;
+        // Stand merken: Nur ein neu gefüllter Platz springt herein, nur eine neu erreichte Stufe federt
+        this.vorN = bilder.length;
+        this.vorAb = aktivAb;
 
         this.querySelector('[data-status]').textContent = r.n === 0 ? '' :
           (r.pct > 0 ? r.pct + ' % Rabatt' : 'Noch kein Rabatt') +
@@ -4798,7 +4813,7 @@ iframe#dummy-chat-button-iframe {
         this.querySelector('[data-kasse]').classList.toggle('is-leer', r.n === 0);
         this.querySelector('[data-gesamt]').textContent = this.geld(r.summe);
         this.querySelector('[data-gesamt-alt]').textContent = r.normal > r.summe ? this.geld(r.normal) : '';
-        this.querySelector('[data-versand]').textContent = r.n > 0 && r.frei ? 'Versandfrei' : '';
+        this.querySelector('[data-versand]').textContent = r.n > 0 && r.frei ? 'Versandfrei · ' : '';
         var extra = this.querySelector('[data-extra]');
         extra.hidden = r.fremd.stueck === 0;
         extra.textContent = r.fremd.stueck === 0 ? '' : 'Plus ' + r.fremd.stueck + (r.fremd.stueck === 1 ? ' Produkt' : ' Produkte') + ' aus deinem Warenkorb';

@@ -99,14 +99,15 @@ seite = '''<!doctype html>
       <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
         <div class="lt-bdl__stand">
           <ol class="lt-bdl__plaetze" data-plaetze aria-hidden="true">%(plaetze)s</ol>
-          <div class="lt-bdl__zahl">
+          <p class="lt-bdl__zahl">
             <b class="lt-bdl__gesamt" data-gesamt></b>
-            <p class="lt-bdl__neben"><s data-gesamt-alt></s><span data-versand></span></p>
-          </div>
+            <s class="lt-bdl__statt" data-gesamt-alt></s>
+          </p>
         </div>
         <p class="lt-bdl__status" data-status aria-live="polite"></p>
         <p class="lt-bdl__extra" data-extra hidden></p>
         <button type="button" class="lt-bdl__knopf" data-kaufen disabled>Zur Kasse</button>
+        <p class="lt-bdl__sicher"><span data-versand></span>90 Tage Rückgabe</p>
         <p class="lt-bdl__fehler" data-fehler role="alert" hidden></p>
       </aside>
     </div>
