@@ -34,6 +34,16 @@
     (Setting rueckgabe). Die Zufriedenheitsgarantie nimmt rabattierte Bundles aus, deshalb
     steht dort die Rückgabe und nicht „Geld zurück“.
 
+  Was passt zusammen (BJ 01.12.2026): Setting paare, je Zeile zwei Handles, wichtigste zuerst.
+  Quelle der ersten 13 Paare sind die sechs Themen-Bundles im Shop und die drei Stapel der
+  Produktiv-Seite, die letzten drei sind ein Vorschlag (Knochen, Methylierung, Haut).
+  - Ist ein Partner gewählt und der andere offen, trägt die offene Kachel „Passt zu …“ auf dem
+    Bild. Höchstens drei Kacheln gleichzeitig, in der Rangfolge der Zeilen.
+  - Der beste Vorschlag liegt blass mit Plus im nächsten offenen Platz der Kasse, ein Tipp nimmt
+    ihn dazu.
+  - NMN ist nie der Grund („Passt zu NMN“ gibt es nicht), und NMN und NAD⁺ werden nie
+    füreinander vorgeschlagen. Beides ist im Skript fest, egal was im Setting steht.
+
   Gleich geblieben: Rechnung (Stufe nach Stückzahl, Rabatt je Stück mit nachRabatt, halbe
   Cent fallen weg wie an der Shopify-Kasse), Warenkorb-Abgleich und Weg zur Kasse.
   NMN erscheint mit Name, Größe, Preis, dem Produktmerkmal und der Zeile „Nur zu Forschungs-
@@ -79,6 +89,7 @@
   data-versand-kosten="{{ bdl_ship[0] | plus: 0 }}"
   data-versand-frei="{{ bdl_ship[1] | plus: 0 }}"
   data-start="{{ section.settings.start_auswahl | escape }}"
+  data-paare="{{ section.settings.paare | newline_to_br | strip_newlines | replace: '<br />', ',' | remove: ' ' | escape }}"
   data-stufen="{{ bdl_m1 }}:{{ bdl_r1 }},{{ bdl_m2 }}:{{ bdl_r2 }},{{ bdl_m3 }}:{{ bdl_r3 }}"
 >
   <div class="lt-bdl__wrap">
@@ -140,6 +151,7 @@
                   >
                 {%- endif -%}
                 <span class="lt-bdl__haken" aria-hidden="true">{%- render 'lt-bdl-icon', icon: 'check' -%}</span>
+                <span class="lt-bdl__passt" data-passt hidden></span>
               </button>
               <p class="lt-bdl__name">{{ bdl_p.title | escape }}</p>
               {%- liquid
@@ -182,7 +194,7 @@
 
       <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
         <div class="lt-bdl__stand">
-          <ol class="lt-bdl__plaetze" data-plaetze aria-hidden="true">
+          <ol class="lt-bdl__plaetze" data-plaetze>
             {%- for bdl_i in (1..bdl_plaetze) -%}
               <li class="lt-bdl__platz">
                 <i></i>
@@ -209,6 +221,7 @@
     </div>
   </div>
 
+  <template data-icon-plus>{%- render 'lt-bdl-icon', icon: 'plus' -%}</template>
   <script type="application/json" data-rabatt-ids>
     [
       {%- for bdl_c in bdl_rabatt_kollektionen -%}
@@ -278,6 +291,22 @@
   }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { box-shadow: 0 0 0 2px var(--color-paper); }
   .lt-bdl__haken svg { visibility: hidden; }
+  /* Passt zur Auswahl: mintgetönte Zeile auf dem Bild, höchstens drei Kacheln gleichzeitig */
+  .lt-bdl__passt {
+    position: absolute;
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-benefit-bg);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+    animation: lt-bdl-preis 0.3s ease-out;
+  }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { border-color: var(--color-dark); background: var(--color-dark); }
   .lt-bdl__karte.is-gewaehlt .lt-bdl__haken svg { visibility: visible; }
   .lt-bdl__name { margin: var(--space-2) 0 0; font-size: 15px; font-weight: var(--weight-medium); line-height: 1.3; color: var(--color-ink); }
@@ -340,6 +369,24 @@
   }
   .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); background: var(--color-light-warm); }
   .lt-bdl__platz img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Vorschlag im nächsten offenen Platz: Produkt blass, Plus darüber, ein Tipp nimmt es dazu */
+  .lt-bdl__platz button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-light-warm);
+    color: var(--color-dark);
+    font-size: 18px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .lt-bdl__platz button img { opacity: 0.35; }
+  .lt-bdl__platz button svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
   .lt-bdl__platz span {
     padding: 3px 6px;
     border-radius: var(--radius-full);
@@ -414,6 +461,7 @@
     .lt-bdl__plaetze { gap: var(--space-2); }
     .lt-bdl__platz { flex: 1 1 0; width: auto; min-width: 0; gap: var(--space-2); }
     .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; }
+    .lt-bdl__platz button { font-size: 28px; }
     .lt-bdl__platz.is-mehr i { font-size: 15px; }
     .lt-bdl__mein { display: block; margin: calc(-1 * var(--space-2)) 0 0; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
     .lt-bdl__mein:empty { display: none; }
@@ -444,6 +492,12 @@
     // (29,90 € mit 25 % = 22,43 €, nicht 22,42 €), die Zeile ist Stückpreis mal Menge.
     // Am 01.12.2026 per draftOrderCalculate nachgerechnet. Bei 10 und 20 % gibt es keine halben Cent.
     function nachRabatt(cent, pct) { return cent - Math.floor(cent * pct / 100); }
+    // „Trans-Resveratrol Kapseln“ wird im Hinweis zu „Resveratrol“, „NAD⁺ (liposomal)“ zu „NAD⁺“
+    function kurz(titel) {
+      return titel.replace(/\s*\([^)]*\)/g, '').replace(/\s+(Kapseln|Pulver|Spray)$/i, '').replace(/\s+Monohydrat$/i, '').replace(/^Trans-/, '');
+    }
+    var NMN = 'lifetime-nmn';
+    var NAD = 'nad-booster';
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -519,6 +573,11 @@
         // Gezeigte Größe je Produkt: die aus der Startauswahl, sonst die erste
         this.produkte.forEach(function (p) { self.aktiv[p.id] = p.varianten[0].id; });
         this.start.forEach(function (v) { self.aktiv[v.produkt.id] = v.id; });
+
+        // Was zusammenpasst: "a+b,c+d", die Reihenfolge ist die Rangfolge
+        this.paare = (this.dataset.paare || '').split(',').map(function (x) { return x.split('+'); })
+          .filter(function (x) { return x.length === 2 && x[0] && x[1]; });
+        this.plus = (this.querySelector('[data-icon-plus]') || {}).innerHTML || '';
 
         this.addEventListener('click', this.klick.bind(this));
         this.chatPlatz();
@@ -630,10 +689,40 @@
         return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ' + this.symbol;
       }
 
+      // Was passt zur Auswahl? Je Paar-Zeile: Ist ein Partner gewählt und der andere offen, wird der
+      // offene vorgeschlagen, der gewählte ist der Grund. Höchstens drei, in der Rangfolge der Zeilen.
+      // NMN ist nie der Grund, und NMN und NAD⁺ werden nie füreinander vorgeschlagen.
+      tipps() {
+        var self = this;
+        var an = {};
+        this.produkte.forEach(function (p) { if ((self.menge[self.aktiv[p.id]] || 0) > 0) an[p.handle] = true; });
+        var liste = [];
+        var drin = {};
+        this.paare.forEach(function (paar) {
+          [[paar[0], paar[1]], [paar[1], paar[0]]].forEach(function (x) {
+            var grund = self.nachHandle[x[0]];
+            var p = self.nachHandle[x[1]];
+            if (!grund || !p || !an[x[0]] || an[x[1]] || drin[x[1]]) return;
+            if (x[0] === NMN) return;
+            if ((x[1] === NMN && an[NAD]) || (x[1] === NAD && an[NMN])) return;
+            drin[x[1]] = true;
+            liste.push({ p: p, grund: grund });
+          });
+        });
+        return liste.slice(0, 3);
+      }
+
       // ---------- Bedienung ----------
       // Kachel antippen: an oder aus. Größe antippen: Größe setzen und wählen.
+      // Vorschlag im offenen Platz antippen: dazunehmen.
       klick(e) {
         if (e.target.closest('[data-kaufen]')) { this.kaufen(); return; }
+        var tipp = e.target.closest('[data-tipp]');
+        if (tipp) {
+          var tp = this.nachHandle[tipp.dataset.tipp];
+          if (tp) { this.menge[this.aktiv[tp.id]] = 1; this.merken(); this.zeichne(); }
+          return;
+        }
         var karte = e.target.closest('[data-karte]');
         if (!karte || !this.contains(karte)) return;
         var pid = Number(karte.dataset.pid);
@@ -659,12 +748,17 @@
       zeichne() {
         var self = this;
         var r = this.rechne();
+        var tipps = this.tipps();
 
         this.produkte.forEach(function (p) {
           var v = self.nachVariante[self.aktiv[p.id]];
           var an = (self.menge[v.id] || 0) > 0;
           var k = p.karte;
           k.classList.toggle('is-gewaehlt', an);
+          var tipp = tipps.filter(function (t) { return t.p === p; })[0];
+          var passt = k.querySelector('[data-passt]');
+          passt.textContent = tipp ? 'Passt zu ' + kurz(tipp.grund.titel) : '';
+          passt.hidden = !tipp;
           k.querySelector('[data-waehlen]').setAttribute('aria-pressed', an ? 'true' : 'false');
           // Gewählt: Preis in der geltenden Stufe. Offen: Preis als nächstes Produkt (Stufe bei einem Stück mehr).
           var pct = an ? r.pct : stufe(r.nGesamt + 1);
@@ -710,11 +804,14 @@
         var html = '';
         for (var i = 1; i <= plaetze; i++) {
           var voll = i <= bilder.length;
+          var vorschlag = !voll && i === bilder.length + 1 && tipps.length ? tipps[0].p : null;
           html += '<li class="lt-bdl__platz' + (voll ? ' is-voll' : '') + (i === aktivAb ? ' is-an' : '') +
             (naechste && i === naechste.ab ? ' is-naechste' : '') +
             (voll && this.vorN !== undefined && i > this.vorN ? ' is-neu' : '') +
             (i === aktivAb && this.vorAb !== undefined && aktivAb > this.vorAb ? ' is-erreicht' : '') + '">' +
-            '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') + '</i>' +
+            '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') +
+            (vorschlag ? '<button type="button" data-tipp="' + esc(vorschlag.handle) + '" aria-label="' + esc(vorschlag.titel) + ' dazunehmen">' +
+              (vorschlag.bild ? '<img src="' + esc(vorschlag.bild) + '" alt="" width="60" height="60">' : '') + this.plus + '</button>' : '') + '</i>' +
             '<span>' + (jeAb[i] ? '−' + jeAb[i] + ' %' : '') + '</span></li>';
         }
         if (bilder.length > plaetze) html += '<li class="lt-bdl__platz is-mehr"><i>+' + (bilder.length - plaetze) + '</i><span></span></li>';
@@ -916,6 +1013,13 @@
       "label": "Nutzen je Produkt",
       "info": "Je Zeile: handle: Wort: icon. NMN bekommt nie eines.",
       "default": "resveratrol-kapseln: Zellschutz: shield-check\nspermidin-kapseln: Autophagie: recycle\nnad-booster: Zellenergie: lightning\ncaakg-kapseln: Stoffwechsel: fire\nfisetin-kapseln: Zellalterung: hourglass\nbetain-tmg-kapseln: Methylierung: dna\nhyaluron: Haut: drop\nschlafspray-mit-melatonin: Schlaf: moon\nvitamin-d3-k2-spray: Knochen: bone\nkreatin-monohydrat-pulver: Muskeln: barbell\nvitamin-b-komplex-kapseln: Gehirn: brain\nastaxanthin-kapseln: Haut: drop"
+    },
+    {
+      "type": "textarea",
+      "id": "paare",
+      "label": "Passt zusammen",
+      "info": "Je Zeile: handle + handle, wichtigste zuerst. NMN und NAD⁺ nie zusammen.",
+      "default": "lifetime-nmn + resveratrol-kapseln\nresveratrol-kapseln + spermidin-kapseln\nspermidin-kapseln + fisetin-kapseln\ncaakg-kapseln + kreatin-monohydrat-pulver\nnad-booster + spermidin-kapseln\nspermidin-kapseln + caakg-kapseln\nresveratrol-kapseln + caakg-kapseln\nlifetime-nmn + caakg-kapseln\nnad-booster + fisetin-kapseln\nresveratrol-kapseln + kreatin-monohydrat-pulver\nbetain-tmg-kapseln + resveratrol-kapseln\nlifetime-nmn + betain-tmg-kapseln\nlifetime-nmn + kreatin-monohydrat-pulver\nvitamin-d3-k2-spray + caakg-kapseln\nvitamin-b-komplex-kapseln + betain-tmg-kapseln\nhyaluron + astaxanthin-kapseln"
     },
     {
       "type": "text",

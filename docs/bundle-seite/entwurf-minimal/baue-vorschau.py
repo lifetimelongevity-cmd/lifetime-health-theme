@@ -34,6 +34,7 @@ for zeile in next(x for x in schema['settings'] if x.get('id') == 'nutzen')['def
     if len(t) == 3 and t[0] != 'lifetime-nmn':
         nutzen[t[0]] = (t[1], t[2])
 # NMN: Produktmerkmal statt Nutzen, ohne data-nutzen (zählt nicht zu den Nutzen-Wörtern der Kasse)
+paare = ','.join(z.replace(' ', '') for z in next(x for x in schema['settings'] if x.get('id') == 'paare')['default'].split('\n'))
 nmn_merkmal = next(x for x in schema['settings'] if x.get('id') == 'nmn_merkmal')['default']
 
 def icon(name):
@@ -63,7 +64,7 @@ for h in [x.strip() for x in st['handles'].split(',')]:
             '<button type="button" role="radio" aria-checked="false" data-variante="%d">%s</button>' % (v['id'], e(v['titel'])) for v in p['varianten']) + '</div>'
     karten.append('''<li class="lt-bdl__karte" data-karte data-pid="%(id)d" data-handle="%(handle)s" data-titel="%(titel)s">
   <script type="application/json" data-varianten>%(var)s</script>
-  <button type="button" class="lt-bdl__bild" data-waehlen aria-pressed="false"><img src="%(bild)s&width=480" width="480" height="480" alt="%(titel)s" loading="lazy" data-bild><span class="lt-bdl__haken" aria-hidden="true">%(check)s</span></button>
+  <button type="button" class="lt-bdl__bild" data-waehlen aria-pressed="false"><img src="%(bild)s&width=480" width="480" height="480" alt="%(titel)s" loading="lazy" data-bild><span class="lt-bdl__haken" aria-hidden="true">%(check)s</span><span class="lt-bdl__passt" data-passt hidden></span></button>
   <p class="lt-bdl__name">%(titel)s</p>
   %(nutzen)s
   <p class="lt-bdl__preis"><span data-preis>%(preis)s</span> <s data-alt></s></p>
@@ -96,7 +97,7 @@ seite = '''<!doctype html>
     return Promise.resolve({ ok: true, json: function () { return Promise.resolve(String(url).indexOf('cart.js') > -1 ? { items: [] } : {}); } });
   };
 </script>
-<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-start="%(start)s" data-stufen="%(stufen_data)s">
+<lt-bundle-bau class="lt-bdl" data-symbol="€" data-versand-kosten="490" data-versand-frei="4900" data-start="%(start)s" data-paare="%(paare)s" data-stufen="%(stufen_data)s">
   <div class="lt-bdl__wrap">
     <div class="lt-bdl__kopf">
       <div class="crs-heading-stack crs-heading-stack--align-left crs-heading-stack--headline-lg">
@@ -110,7 +111,7 @@ seite = '''<!doctype html>
       <ul class="lt-bdl__grid">%(karten)s</ul>
       <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
         <div class="lt-bdl__stand">
-          <ol class="lt-bdl__plaetze" data-plaetze aria-hidden="true">%(plaetze)s</ol>
+          <ol class="lt-bdl__plaetze" data-plaetze>%(plaetze)s</ol>
           <p class="lt-bdl__mein" data-mein></p>
           <p class="lt-bdl__zahl">
             <b class="lt-bdl__gesamt" data-gesamt></b>
@@ -125,6 +126,7 @@ seite = '''<!doctype html>
       </aside>
     </div>
   </div>
+  <template data-icon-plus>%(plus)s</template>
   <script type="application/json" data-rabatt-ids>[%(ids)s, 0]</script>
 </lt-bundle-bau>
 <style>%(css)s</style>
@@ -135,6 +137,6 @@ seite = '''<!doctype html>
 ''' % dict(r=' / '.join('%d %% ab %d' % (pct, ab) for ab, pct in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join('%d:%d' % x for x in r),
            start=e(start), heading=e(st.get('heading') or 'Stell dir dein Bundle zusammen'),
            sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '',
-           karten='\n'.join(karten), plaetze=plaetze, ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
+           karten='\n'.join(karten), plaetze=plaetze, paare=e(paare), plus=icon('plus'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
 (SEITE / 'vorschau-minimal.html').write_text(seite, encoding='utf-8')
 print('vorschau-minimal.html geschrieben,', len(karten), 'Produkte, Stufen', r, '· Vorauswahl:', start or 'keine')
