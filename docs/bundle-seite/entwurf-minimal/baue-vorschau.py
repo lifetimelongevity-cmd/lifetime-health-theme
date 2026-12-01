@@ -25,7 +25,14 @@ css = re.search(r'<style>(.*?)</style>', sec, re.S).group(1)
 js = re.search(r'<script>\n(.*?)</script>', sec, re.S).group(1)
 theme_css = (THEME / 'assets' / 'theme.css').read_text(encoding='utf-8')
 head_css = (THEME / 'assets' / 'crs-section-headings.css').read_text(encoding='utf-8')
-icons = (THEME / 'snippets' / 'lt-bdl-icon.liquid').read_text(encoding='utf-8')
+icons = (ORDNER / 'lt-bdl-icon.liquid').read_text(encoding='utf-8')
+schema = json.loads(re.search(r'\{% schema %\}(.*?)\{% endschema %\}', sec, re.S).group(1))
+# Nutzen je Produkt: Default des Settings nutzen (handle: Wort: icon). NMN bekommt nie eines.
+nutzen = {}
+for zeile in next(x for x in schema['settings'] if x.get('id') == 'nutzen')['default'].split('\n'):
+    t = [x.strip() for x in zeile.split(':')]
+    if len(t) == 3 and t[0] != 'lifetime-nmn':
+        nutzen[t[0]] = (t[1], t[2])
 
 def icon(name):
     d = re.search(r"when '%s' -%%\}\s*(<path[^\n]*/>)" % name, icons).group(1)
@@ -56,12 +63,14 @@ for h in [x.strip() for x in st['handles'].split(',')]:
   <script type="application/json" data-varianten>%(var)s</script>
   <button type="button" class="lt-bdl__bild" data-waehlen aria-pressed="false"><img src="%(bild)s&width=480" width="480" height="480" alt="%(titel)s" loading="lazy" data-bild><span class="lt-bdl__haken" aria-hidden="true">%(check)s</span></button>
   <p class="lt-bdl__name">%(titel)s</p>
-  <p class="lt-bdl__preis" data-preis>%(preis)s</p>
+  %(nutzen)s
+  <p class="lt-bdl__preis"><span data-preis>%(preis)s</span> <s data-alt></s></p>
   <p class="lt-bdl__grund" data-grund></p>
   %(groessen)s
   %(forschung)s
 </li>''' % dict(id=p['id'], handle=e(p['handle']), titel=e(p['titel']), var=var, bild=e(p['bild']), check=icon('check'),
                 groessen=groessen, preis=geld(p['varianten'][0]['preis']),
+                nutzen=('<p class="lt-bdl__nutzen" data-nutzen="%s">%s<span>%s</span></p>' % (e(nutzen[h][0]), icon(nutzen[h][1]), e(nutzen[h][0]))) if h in nutzen else '',
                 forschung='<p class="lt-bdl__forschung">Nur zu Forschungs- und Analysezwecken</p>' if h == 'lifetime-nmn' else ''))
 
 sub = st.get('subheading', '')
@@ -99,6 +108,7 @@ seite = '''<!doctype html>
       <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
         <div class="lt-bdl__stand">
           <ol class="lt-bdl__plaetze" data-plaetze aria-hidden="true">%(plaetze)s</ol>
+          <p class="lt-bdl__mein" data-mein></p>
           <p class="lt-bdl__zahl">
             <b class="lt-bdl__gesamt" data-gesamt></b>
             <s class="lt-bdl__statt" data-gesamt-alt></s>
@@ -112,6 +122,7 @@ seite = '''<!doctype html>
       </aside>
     </div>
   </div>
+  <template data-icon-neutral>%(neutral)s</template>
   <script type="application/json" data-rabatt-ids>[%(ids)s, 0]</script>
 </lt-bundle-bau>
 <style>%(css)s</style>
@@ -122,6 +133,6 @@ seite = '''<!doctype html>
 ''' % dict(r=' / '.join('%d %% ab %d' % (pct, ab) for ab, pct in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join('%d:%d' % x for x in r),
            start=e(start), heading=e(st.get('heading') or 'Stell dir dein Bundle zusammen'),
            sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '',
-           karten='\n'.join(karten), plaetze=plaetze, ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
+           karten='\n'.join(karten), plaetze=plaetze, neutral=icon('flask'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
 (SEITE / 'vorschau-minimal.html').write_text(seite, encoding='utf-8')
 print('vorschau-minimal.html geschrieben,', len(karten), 'Produkte, Stufen', r, '· Vorauswahl:', start or 'keine')
