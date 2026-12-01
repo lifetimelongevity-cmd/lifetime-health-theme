@@ -19,9 +19,10 @@
     Nutzen-Wörtern in der Kasse.
   - Keine fertigen Stapel. Ein Stapel ist beim Laden vorbelegt (Setting start_auswahl),
     er kombiniert NMN und NAD⁺ nie miteinander.
-  - Kasse: vier Plätze, die sich mit den Nutzen-Icons der gewählten Produkte füllen. Unter
-    Platz 2, 3 und 4 steht die Stufe. Das ersetzt Pillen, Zeilenliste und „noch 1“. Am Desktop
-    stehen die gewählten Nutzen darunter als Wörter. NMN füllt seinen Platz mit dem Kolben.
+  - Kasse: vier Plätze, die sich mit den Bildern der gewählten Produkte füllen (BJ 01.12.2026:
+    das Produkt ist dort schneller zu erfassen als das Nutzen-Icon). Unter Platz 2, 3 und 4
+    steht die Stufe. Das ersetzt Pillen, Zeilenliste und „noch 1“. Am Desktop stehen die
+    gewählten Nutzen darunter als Wörter.
   - Versand: nur „Versandfrei“, sobald es gilt. Kein Countdown zur Schwelle.
 
   Kaufpsychologie (BJ 01.12.2026, Skill marketing-psychology), ohne neue Elemente außer einer Zeile:
@@ -208,7 +209,6 @@
     </div>
   </div>
 
-  <template data-icon-neutral>{%- render 'lt-bdl-icon', icon: 'flask' -%}</template>
   <script type="application/json" data-rabatt-ids>
     [
       {%- for bdl_c in bdl_rabatt_kollektionen -%}
@@ -335,11 +335,11 @@
     border: 1px dashed var(--color-gray-400);
     border-radius: 50%;
     background: transparent;
-    color: var(--color-dark);
-    font-size: 18px;
     font-style: normal;
+    overflow: hidden;
   }
-  .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); }
+  .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); background: var(--color-light-warm); }
+  .lt-bdl__platz img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .lt-bdl__platz span {
     padding: 3px 6px;
     border-radius: var(--radius-full);
@@ -413,7 +413,7 @@
     .lt-bdl__stand { flex-direction: column; align-items: stretch; gap: var(--space-5); margin-bottom: var(--space-5); }
     .lt-bdl__plaetze { gap: var(--space-2); }
     .lt-bdl__platz { flex: 1 1 0; width: auto; min-width: 0; gap: var(--space-2); }
-    .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; font-size: 28px; }
+    .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; }
     .lt-bdl__platz.is-mehr i { font-size: 15px; }
     .lt-bdl__mein { display: block; margin: calc(-1 * var(--space-2)) 0 0; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
     .lt-bdl__mein:empty { display: none; }
@@ -444,6 +444,11 @@
     // (29,90 € mit 25 % = 22,43 €, nicht 22,42 €), die Zeile ist Stückpreis mal Menge.
     // Am 01.12.2026 per draftOrderCalculate nachgerechnet. Bei 10 und 20 % gibt es keine halben Cent.
     function nachRabatt(cent, pct) { return cent - Math.floor(cent * pct / 100); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
 
     class LtBundleBau extends HTMLElement {
       connectedCallback() {
@@ -458,7 +463,6 @@
         }).filter(function (s) { return s.ab > 0 && s.pct > 0; });
         this.versandFrei = Number(this.dataset.versandFrei) || 0;
         this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-        this.neutral = (this.querySelector('[data-icon-neutral]') || {}).innerHTML || '';
 
         this.rabattIds = {};
         try {
@@ -473,14 +477,14 @@
           var varianten = [];
           try { varianten = JSON.parse(karte.querySelector('[data-varianten]').textContent); } catch (e) {}
           if (!varianten.length) { karte.hidden = true; return; }
+          var bild = karte.querySelector('[data-bild]');
           var nutzen = karte.querySelector('[data-nutzen]');
-          var nutzenIcon = nutzen && nutzen.querySelector('svg');
           var p = {
             id: Number(karte.dataset.pid),
             handle: karte.dataset.handle,
             titel: karte.dataset.titel,
             nutzen: nutzen ? nutzen.dataset.nutzen : '',
-            icon: nutzenIcon ? nutzenIcon.outerHTML : self.neutral,
+            bild: bild ? bild.currentSrc || bild.src : '',
             varianten: varianten,
             karte: karte
           };
@@ -693,13 +697,13 @@
           if (st.ab > r.nGesamt && (!naechste || st.ab < naechste.ab)) naechste = st;
         });
 
-        // Plätze: erst, was schon im Warenkorb liegt (ohne Icon), dann die Auswahl mit ihrem Nutzen-Icon
+        // Plätze: erst, was schon im Warenkorb liegt (ohne Bild), dann die Auswahl mit ihrem Produktbild
         var bilder = [];
         var woerter = [];
         for (var f = 0; f < r.fremd.stueck; f++) bilder.push('');
         r.zeilen.forEach(function (z) {
           var p = z.v.produkt;
-          for (var i = 0; i < z.q; i++) bilder.push(p.icon);
+          for (var i = 0; i < z.q; i++) bilder.push(p.bild);
           if (p.nutzen && woerter.indexOf(p.nutzen) < 0) woerter.push(p.nutzen);
         });
         this.querySelector('[data-mein]').textContent = woerter.join(' · ');
@@ -710,7 +714,7 @@
             (naechste && i === naechste.ab ? ' is-naechste' : '') +
             (voll && this.vorN !== undefined && i > this.vorN ? ' is-neu' : '') +
             (i === aktivAb && this.vorAb !== undefined && aktivAb > this.vorAb ? ' is-erreicht' : '') + '">' +
-            '<i>' + (voll ? bilder[i - 1] : '') + '</i>' +
+            '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') + '</i>' +
             '<span>' + (jeAb[i] ? '−' + jeAb[i] + ' %' : '') + '</span></li>';
         }
         if (bilder.length > plaetze) html += '<li class="lt-bdl__platz is-mehr"><i>+' + (bilder.length - plaetze) + '</i><span></span></li>';

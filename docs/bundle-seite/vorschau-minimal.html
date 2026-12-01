@@ -4349,7 +4349,6 @@ iframe#dummy-chat-button-iframe {
       </aside>
     </div>
   </div>
-  <template data-icon-neutral><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M218.27 201.83L156 98V36h12a4 4 0 0 0 0-8H88a4 4 0 0 0 0 8h12v62L37.73 201.83A12 12 0 0 0 48 220h160a12 12 0 0 0 10.29-18.17ZM107.43 101.2a4.07 4.07 0 0 0 .57-2.06V36h40v63.14a4.07 4.07 0 0 0 .57 2.06l41 68.33c-12.76 3.94-32.54 4.68-59.75-9.1c-18-9.14-35-13.24-50.54-12.29ZM211.46 210a3.94 3.94 0 0 1-3.48 2H48a4 4 0 0 1-3.43-6.06l29.53-49.21c15.54-2.43 33.05 1.21 52.07 10.84C144.54 176.86 160 180 172.42 180a65 65 0 0 0 21.36-3.46l17.63 29.38a3.92 3.92 0 0 1 .05 4.08"/></svg></template>
   <script type="application/json" data-rabatt-ids>[7430130892900, 7892180566116, 7896816844900, 15153250042231, 7896799281252, 7896802295908, 7890963562596, 14937934922103, 14935738351991, 14935562256759, 7896806588516, 14937936265591, 0]</script>
 </lt-bundle-bau>
 <style>
@@ -4466,11 +4465,11 @@ iframe#dummy-chat-button-iframe {
     border: 1px dashed var(--color-gray-400);
     border-radius: 50%;
     background: transparent;
-    color: var(--color-dark);
-    font-size: 18px;
     font-style: normal;
+    overflow: hidden;
   }
-  .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); }
+  .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); background: var(--color-light-warm); }
+  .lt-bdl__platz img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .lt-bdl__platz span {
     padding: 3px 6px;
     border-radius: var(--radius-full);
@@ -4544,7 +4543,7 @@ iframe#dummy-chat-button-iframe {
     .lt-bdl__stand { flex-direction: column; align-items: stretch; gap: var(--space-5); margin-bottom: var(--space-5); }
     .lt-bdl__plaetze { gap: var(--space-2); }
     .lt-bdl__platz { flex: 1 1 0; width: auto; min-width: 0; gap: var(--space-2); }
-    .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; font-size: 28px; }
+    .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; }
     .lt-bdl__platz.is-mehr i { font-size: 15px; }
     .lt-bdl__mein { display: block; margin: calc(-1 * var(--space-2)) 0 0; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
     .lt-bdl__mein:empty { display: none; }
@@ -4574,6 +4573,11 @@ iframe#dummy-chat-button-iframe {
     // (29,90 € mit 25 % = 22,43 €, nicht 22,42 €), die Zeile ist Stückpreis mal Menge.
     // Am 01.12.2026 per draftOrderCalculate nachgerechnet. Bei 10 und 20 % gibt es keine halben Cent.
     function nachRabatt(cent, pct) { return cent - Math.floor(cent * pct / 100); }
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
 
     class LtBundleBau extends HTMLElement {
       connectedCallback() {
@@ -4588,7 +4592,6 @@ iframe#dummy-chat-button-iframe {
         }).filter(function (s) { return s.ab > 0 && s.pct > 0; });
         this.versandFrei = Number(this.dataset.versandFrei) || 0;
         this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-        this.neutral = (this.querySelector('[data-icon-neutral]') || {}).innerHTML || '';
 
         this.rabattIds = {};
         try {
@@ -4603,14 +4606,14 @@ iframe#dummy-chat-button-iframe {
           var varianten = [];
           try { varianten = JSON.parse(karte.querySelector('[data-varianten]').textContent); } catch (e) {}
           if (!varianten.length) { karte.hidden = true; return; }
+          var bild = karte.querySelector('[data-bild]');
           var nutzen = karte.querySelector('[data-nutzen]');
-          var nutzenIcon = nutzen && nutzen.querySelector('svg');
           var p = {
             id: Number(karte.dataset.pid),
             handle: karte.dataset.handle,
             titel: karte.dataset.titel,
             nutzen: nutzen ? nutzen.dataset.nutzen : '',
-            icon: nutzenIcon ? nutzenIcon.outerHTML : self.neutral,
+            bild: bild ? bild.currentSrc || bild.src : '',
             varianten: varianten,
             karte: karte
           };
@@ -4823,13 +4826,13 @@ iframe#dummy-chat-button-iframe {
           if (st.ab > r.nGesamt && (!naechste || st.ab < naechste.ab)) naechste = st;
         });
 
-        // Plätze: erst, was schon im Warenkorb liegt (ohne Icon), dann die Auswahl mit ihrem Nutzen-Icon
+        // Plätze: erst, was schon im Warenkorb liegt (ohne Bild), dann die Auswahl mit ihrem Produktbild
         var bilder = [];
         var woerter = [];
         for (var f = 0; f < r.fremd.stueck; f++) bilder.push('');
         r.zeilen.forEach(function (z) {
           var p = z.v.produkt;
-          for (var i = 0; i < z.q; i++) bilder.push(p.icon);
+          for (var i = 0; i < z.q; i++) bilder.push(p.bild);
           if (p.nutzen && woerter.indexOf(p.nutzen) < 0) woerter.push(p.nutzen);
         });
         this.querySelector('[data-mein]').textContent = woerter.join(' · ');
@@ -4840,7 +4843,7 @@ iframe#dummy-chat-button-iframe {
             (naechste && i === naechste.ab ? ' is-naechste' : '') +
             (voll && this.vorN !== undefined && i > this.vorN ? ' is-neu' : '') +
             (i === aktivAb && this.vorAb !== undefined && aktivAb > this.vorAb ? ' is-erreicht' : '') + '">' +
-            '<i>' + (voll ? bilder[i - 1] : '') + '</i>' +
+            '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') + '</i>' +
             '<span>' + (jeAb[i] ? '−' + jeAb[i] + ' %' : '') + '</span></li>';
         }
         if (bilder.length > plaetze) html += '<li class="lt-bdl__platz is-mehr"><i>+' + (bilder.length - plaetze) + '</i><span></span></li>';

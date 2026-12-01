@@ -125,7 +125,6 @@ seite = '''<!doctype html>
       </aside>
     </div>
   </div>
-  <template data-icon-neutral>%(neutral)s</template>
   <script type="application/json" data-rabatt-ids>[%(ids)s, 0]</script>
 </lt-bundle-bau>
 <style>%(css)s</style>
@@ -136,6 +135,6 @@ seite = '''<!doctype html>
 ''' % dict(r=' / '.join('%d %% ab %d' % (pct, ab) for ab, pct in r), theme_css=theme_css, head_css=head_css, stufen_data=','.join('%d:%d' % x for x in r),
            start=e(start), heading=e(st.get('heading') or 'Stell dir dein Bundle zusammen'),
            sub=('<p class="crs-heading-stack__subtitle">%s</p>' % e(sub)) if sub else '',
-           karten='\n'.join(karten), plaetze=plaetze, neutral=icon('flask'), ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
+           karten='\n'.join(karten), plaetze=plaetze, ids=', '.join(str(p['id']) for p in produkte), css=css, js=js)
 (SEITE / 'vorschau-minimal.html').write_text(seite, encoding='utf-8')
 print('vorschau-minimal.html geschrieben,', len(karten), 'Produkte, Stufen', r, '· Vorauswahl:', start or 'keine')
