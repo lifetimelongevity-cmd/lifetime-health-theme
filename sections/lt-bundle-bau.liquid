@@ -1,28 +1,64 @@
 {%- comment -%}
   Bundle-Baukasten: Seite, auf der Kunden ihr Bundle selbst zusammenstellen (BJ 01.12.2026).
   Template: templates/page.bundle.json. Entstanden aus der Black-Friday-Bundle-Seite vom
-  26.11.2026, jetzt dauerhaft, ohne Uhr und ohne Zeitschaltung.
+  26.11.2026, dauerhaft, ohne Uhr und ohne Zeitschaltung. Am 01.12.2026 nach BJs Abnahme durch
+  die einfachere Fassung ersetzt (Skills cognitive-minimalism und marketing-psychology,
+  Entwurfsverlauf in git unter docs/bundle-seite/entwurf-minimal/).
 
   Der Mengenrabatt selbst kommt von Shopify (automatische Rabatte auf die Kollektionen
   naehrstoffe, nmn, bundles). Diese Seite rechnet ihn nur vor: Stufe nach Stückzahl über alle
-  gewählten Produkte, Rabatt je Zeile gerundet, Versandschwelle nach Rabatt aus
-  snippets/lt-shipping-rule.liquid. Bis zu drei Stufen stehen in den Settings (menge_1 bis
-  menge_3 = ab welcher Stückzahl, rabatt_1 bis rabatt_3 = Prozent, 0 blendet die Stufe aus)
-  und müssen zu den Rabatten in Shopify passen, sonst zeigt die Seite Preise, die die Kasse
-  nicht hält. Der Knopf gleicht den Warenkorb mit der Auswahl ab (Einmalkauf) und führt zur
-  Kasse.
+  gewählten Produkte, Rabatt je Stück mit nachRabatt (halbe Cent fallen weg wie an der
+  Shopify-Kasse), Versandschwelle nach Rabatt aus snippets/lt-shipping-rule.liquid. Bis zu drei
+  Stufen stehen in den Settings (menge_1 bis menge_3 = ab welcher Stückzahl, rabatt_1 bis
+  rabatt_3 = Prozent, 0 blendet die Stufe aus) und müssen zu den Rabatten in Shopify passen,
+  sonst zeigt die Seite Preise, die die Kasse nicht hält. Der Knopf gleicht den Warenkorb mit
+  der Auswahl ab (Einmalkauf) und führt zur Kasse.
 
-  Gestaltung (BJ 26.11.2026, visual-first, wenig Denkaufwand): Stufen als Kacheln, Preise
-  fallen sichtbar mit jeder Stufe, kein Hilfstext.
-  NMN erscheint nur mit Name, Größe und Preis (VSW-Vergleich: keine Dosis, keine Wirkung),
-  dazu dieselbe Zeile wie auf der PDP: „Nur zu Forschungs- und Analysezwecken“ (BJ 27.11.2026).
-  Die fertigen Stapel (Blöcke im Template) kombinieren NMN und NAD⁺ nie miteinander
-  (BJ 26.11.2026). Der Kunde darf beides selbst wählen, die Seite sperrt nichts.
+  Kachel:
+  - Eine Kachel ist ein Schalter: antippen wählt, noch einmal antippen nimmt heraus. Kein
+    Mengenwähler, kein Info-Knopf, kein Kartenrahmen. Eine Stückzahl, die schon im Warenkorb
+    liegt, bleibt erhalten.
+  - Der Kachelpreis fällt mit der Auswahl: Eine gewählte Kachel zeigt ihren Preis in der
+    geltenden Stufe, eine offene den Preis, den sie als nächstes Produkt hätte (Stufe bei einem
+    Stück mehr). Daneben der Normalpreis durchgestrichen.
+  - Nutzen je Produkt: ein Wort mit Icon direkt über dem Preis, etwa „Autophagie“, „Gehirn“,
+    „Muskeln“. Kommt aus dem Setting nutzen (Zeile: handle: Wort: icon, Icons in
+    snippets/lt-bdl-icon.liquid). NMN bekommt daraus nie eines, auch wenn es im Setting steht
+    (VSW-Vergleich: keine Wirkung).
+  - NMN trägt an derselben Stelle ein Produktmerkmal statt eines Nutzens: Setting nmn_merkmal,
+    von BJ gewählt „Uthever®“ mit dem Kolben. Das ist die Marke des Rohstoffs, eine Aussage
+    über den Stoff, keine über den Körper. Sonst erscheint NMN nur mit Name, Größe, Preis und
+    der Zeile „Nur zu Forschungs- und Analysezwecken“ (keine Dosis, keine Wirkung).
+
+  Kasse (mobil Leiste unten, am Desktop Karte rechts):
+  - Vier Plätze, die sich mit den Bildern der gewählten Produkte füllen. Unter Platz 2, 3 und 4
+    steht die Stufe, die geltende ist hinterlegt. Am Desktop stehen die gewählten Nutzen darunter
+    als Wörter.
+  - Ein Stapel ist beim Laden vorbelegt (Setting start_auswahl): drei von vier Plätzen gefüllt,
+    der vierte offen. Die Vorauswahl kombiniert NMN und NAD⁺ nie miteinander. Der Kunde darf
+    beides selbst wählen, die Seite sperrt nichts.
+  - Der nächste offene Platz ist dunkel umrandet. Ein neuer Platz springt herein, die erreichte
+    Stufe federt einmal. Der Streichpreis steht direkt an der Summe.
+  - Unter dem Knopf eine Zeile: „Versandfrei“ (nur wenn es gilt, kein Countdown zur Schwelle)
+    und die Rückgabe (Setting rueckgabe). Die Zufriedenheitsgarantie nimmt rabattierte Bundles
+    aus, deshalb steht dort die Rückgabe und nicht „Geld zurück“.
+
+  Was passt zusammen: Setting paare, je Zeile zwei Handles, wichtigste zuerst. Quelle der ersten
+  13 Paare sind die sechs Themen-Bundles im Shop und die drei früheren Stapel dieser Seite, die
+  letzten drei sind ein Vorschlag (Knochen, Methylierung, Haut).
+  - Ist ein Partner gewählt und der andere offen, trägt die offene Kachel auf dem Bild die
+    schmale Zeile „Passt zu Spermidin“, dunkles Teal mit heller Schrift. Höchstens drei Kacheln
+    gleichzeitig, in der Rangfolge der Zeilen. Probiert und verworfen (BJ 01.12.2026): „Hohe
+    Synergie“ als zweizeilige Marke, zu wuchtig.
+  - Der beste Vorschlag liegt blass mit Plus im nächsten offenen Platz der Kasse, ein Tipp nimmt
+    ihn dazu.
+  - NMN ist nie der Grund („Passt zu NMN“ gibt es nicht), und NMN und NAD⁺ werden nie
+    füreinander vorgeschlagen. Beides ist im Skript fest, egal was im Setting steht.
 
   Bildstellen: keine eigenen, die Kacheln zeigen die Produktbilder aus Shopify.
 {%- endcomment -%}
 {%- liquid
-  assign bdl_handles = section.settings.handles | default: 'nad-booster,lifetime-nmn,spermidin-kapseln,resveratrol-kapseln,caakg-kapseln,fisetin-kapseln,betain-tmg-kapseln,hyaluron,schlafspray-mit-melatonin,vitamin-d3-k2-spray,kreatin-monohydrat-pulver,vitamin-b-komplex-kapseln,astaxanthin-kapseln' | remove: ' ' | split: ','
+  assign bdl_handles = section.settings.handles | default: 'lifetime-nmn,resveratrol-kapseln,spermidin-kapseln,nad-booster,caakg-kapseln,fisetin-kapseln,betain-tmg-kapseln,hyaluron,schlafspray-mit-melatonin,vitamin-d3-k2-spray,kreatin-monohydrat-pulver,vitamin-b-komplex-kapseln,astaxanthin-kapseln' | remove: ' ' | split: ','
   capture bdl_ship
     render 'lt-shipping-rule'
   endcapture
@@ -35,6 +71,17 @@
   assign bdl_r1 = section.settings.rabatt_1 | plus: 0
   assign bdl_r2 = section.settings.rabatt_2 | plus: 0
   assign bdl_r3 = section.settings.rabatt_3 | plus: 0
+  assign bdl_plaetze = 0
+  if bdl_r1 > 0 and bdl_m1 > bdl_plaetze
+    assign bdl_plaetze = bdl_m1
+  endif
+  if bdl_r2 > 0 and bdl_m2 > bdl_plaetze
+    assign bdl_plaetze = bdl_m2
+  endif
+  if bdl_r3 > 0 and bdl_m3 > bdl_plaetze
+    assign bdl_plaetze = bdl_m3
+  endif
+  assign bdl_nutzen_zeilen = section.settings.nutzen | newline_to_br | strip_newlines | split: '<br />'
   assign bdl_karte_nr = 0
 -%}
 
@@ -43,150 +90,140 @@
   data-symbol="{{ cart.currency.symbol | default: '€' | escape }}"
   data-versand-kosten="{{ bdl_ship[0] | plus: 0 }}"
   data-versand-frei="{{ bdl_ship[1] | plus: 0 }}"
-  data-vorauswahl="{{ section.settings.vorauswahl }}"
+  data-start="{{ section.settings.start_auswahl | escape }}"
+  data-paare="{{ section.settings.paare | newline_to_br | strip_newlines | replace: '<br />', ',' | remove: ' ' | escape }}"
   data-stufen="{{ bdl_m1 }}:{{ bdl_r1 }},{{ bdl_m2 }}:{{ bdl_r2 }},{{ bdl_m3 }}:{{ bdl_r3 }}"
 >
   <div class="lt-bdl__wrap">
-
-    <div class="lt-bdl__inhalt">
-      <div class="lt-bdl__kopf">
-        {%- render 'section-heading-crs',
-          heading: bdl_heading,
-          subheading: section.settings.subheading,
-          heading_tag: 'h1',
-          headline_lg: true
-        -%}
-      </div>
-
-      <div class="lt-bdl__layout">
-        <div class="lt-bdl__haupt">
-
-          {%- if section.blocks.size > 0 -%}
-            <div class="lt-bdl__stapel">
-              {%- for block in section.blocks -%}
-                {%- if block.settings.items != blank -%}
-                  <button
-                    type="button"
-                    class="lt-bdl__stapel-karte"
-                    data-stapel="{{ block.settings.items | escape }}"
-                    aria-pressed="false"
-                    hidden
-                    {{ block.shopify_attributes }}
-                  ></button>
-                {%- endif -%}
-              {%- endfor -%}
-            </div>
-          {%- endif -%}
-
-          <ul class="lt-bdl__grid">
-            {%- for bdl_handle in bdl_handles -%}
-              {%- assign bdl_p = all_products[bdl_handle] -%}
-              {%- if bdl_p.id != blank and bdl_p.available and bdl_p.requires_selling_plan == false -%}
-                {%- assign bdl_karte_nr = bdl_karte_nr | plus: 1 -%}
-                {%- assign bdl_v_erste = bdl_p.selected_or_first_available_variant -%}
-                <li
-                  class="lt-bdl__karte"
-                  data-karte
-                  data-pid="{{ bdl_p.id }}"
-                  data-handle="{{ bdl_p.handle | escape }}"
-                  data-titel="{{ bdl_p.title | escape }}"
-                >
-                  <script type="application/json" data-varianten>
-                    [
-                      {%- assign bdl_v_erst = true -%}
-                      {%- for bdl_v in bdl_p.variants -%}
-                        {%- if bdl_v.available -%}
-                          {%- liquid
-                            assign bdl_bezug = ''
-                            if bdl_v.unit_price_measurement
-                              if bdl_v.unit_price_measurement.reference_value != 1
-                                assign bdl_bezug = bdl_v.unit_price_measurement.reference_value | append: ' '
-                              endif
-                              assign bdl_bezug = bdl_bezug | append: bdl_v.unit_price_measurement.reference_unit
-                            endif
-                          -%}
-                          {%- unless bdl_v_erst -%},{%- endunless -%}
-                          {%- assign bdl_v_erst = false -%}
-                          {"id": {{ bdl_v.id }}, "titel": {{ bdl_v.title | json }}, "preis": {{ bdl_v.price | plus: 0 }}, "grund": {{ bdl_v.unit_price | default: 0 | plus: 0 }}, "bezug": {{ bdl_bezug | json }}}
-                        {%- endif -%}
-                      {%- endfor -%}
-                    ]
-                  </script>
-                  <div class="lt-bdl__bildrahmen">
-                    <button type="button" class="lt-bdl__bild" data-waehlen aria-label="{{ bdl_p.title | escape }} wählen">
-                      {%- if bdl_p.featured_image -%}
-                        <img
-                          src="{{ bdl_p.featured_image | image_url: width: 480 }}"
-                          srcset="{{ bdl_p.featured_image | image_url: width: 360 }} 360w, {{ bdl_p.featured_image | image_url: width: 480 }} 480w, {{ bdl_p.featured_image | image_url: width: 720 }} 720w"
-                          sizes="(min-width: 990px) 250px, 45vw"
-                          width="480"
-                          height="480"
-                          alt="{{ bdl_p.featured_image.alt | default: bdl_p.title | escape }}"
-                          loading="{% if bdl_karte_nr <= 4 %}eager{% else %}lazy{% endif %}"
-                          data-bild
-                        >
-                      {%- endif -%}
-                    </button>
-                    <span class="lt-bdl__haken" aria-hidden="true">{%- render 'lt-bdl-icon', icon: 'check' -%}</span>
-                    <a class="lt-bdl__info" href="{{ bdl_p.url }}" target="_blank" rel="noopener" aria-label="Details zu {{ bdl_p.title | escape }}">
-                      {%- render 'lt-bdl-icon', icon: 'info' -%}
-                    </a>
-                    <div class="lt-bdl__menge">
-                      <button type="button" class="lt-bdl__weniger" data-minus aria-label="Ein {{ bdl_p.title | escape }} weniger">{%- render 'lt-bdl-icon', icon: 'minus' -%}</button>
-                      <span class="lt-bdl__anzahl" data-anzahl aria-live="polite">0</span>
-                      <button type="button" class="lt-bdl__mehr" data-plus aria-label="Ein {{ bdl_p.title | escape }} mehr">{%- render 'lt-bdl-icon', icon: 'plus' -%}</button>
-                    </div>
-                  </div>
-                  <p class="lt-bdl__name">{{ bdl_p.title | escape }}</p>
-                  {%- if bdl_p.variants.size > 1 -%}
-                    <div class="lt-bdl__groessen" role="radiogroup" aria-label="Größe">
-                      {%- for bdl_v in bdl_p.variants -%}
-                        {%- if bdl_v.available -%}
-                          <button type="button" role="radio" aria-checked="false" data-variante="{{ bdl_v.id }}">{{ bdl_v.title | escape }}</button>
-                        {%- endif -%}
-                      {%- endfor -%}
-                    </div>
-                  {%- endif -%}
-                  <p class="lt-bdl__preis">
-                    <b data-preis>{{ bdl_v_erste.price | money }}</b>
-                    <s data-alt></s>
-                  </p>
-                  <p class="lt-bdl__grund" data-grund></p>
-                  {%- if bdl_p.handle == 'lifetime-nmn' -%}
-                    <p class="lt-bdl__forschung">Nur zu Forschungs- und Analysezwecken</p>
-                  {%- endif -%}
-                </li>
-              {%- endif -%}
-            {%- endfor -%}
-          </ul>
-        </div>
-
-        <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
-          <ol class="lt-bdl__pillen" aria-label="Rabattstufen">
-            {%- if bdl_r1 > 0 -%}<li data-stufe="{{ bdl_m1 }}"><b>{{ bdl_r1 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
-            {%- if bdl_r2 > 0 -%}<li data-stufe="{{ bdl_m2 }}"><b>{{ bdl_r2 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
-            {%- if bdl_r3 > 0 -%}<li data-stufe="{{ bdl_m3 }}"><b>{{ bdl_r3 }}&nbsp;%</b><span data-noch></span></li>{%- endif -%}
-          </ol>
-          <ul class="lt-bdl__liste" data-liste></ul>
-          <p class="lt-bdl__extra" data-extra hidden></p>
-          <div class="lt-bdl__summe">
-            <div class="lt-bdl__zahl" aria-live="polite">
-              <p class="lt-bdl__gesamt"><b data-gesamt></b> <s data-gesamt-alt></s></p>
-              <p class="lt-bdl__spar"><span data-spar></span><span class="lt-bdl__versand" data-versand></span></p>
-              <p class="lt-bdl__leer">Tippe Produkte an</p>
-            </div>
-            <div class="lt-bdl__los">
-              <button type="button" class="lt-bdl__knopf" data-kaufen disabled>Zur Kasse</button>
-            </div>
-          </div>
-          <p class="lt-bdl__fehler" data-fehler role="alert" hidden></p>
-        </aside>
-      </div>
+    <div class="lt-bdl__kopf">
+      {%- render 'section-heading-crs',
+        heading: bdl_heading,
+        subheading: section.settings.subheading,
+        heading_tag: 'h1',
+        headline_lg: true
+      -%}
     </div>
 
+    <div class="lt-bdl__layout">
+      <ul class="lt-bdl__grid">
+        {%- for bdl_handle in bdl_handles -%}
+          {%- assign bdl_p = all_products[bdl_handle] -%}
+          {%- if bdl_p.id != blank and bdl_p.available and bdl_p.requires_selling_plan == false -%}
+            {%- assign bdl_karte_nr = bdl_karte_nr | plus: 1 -%}
+            {%- assign bdl_v_erste = bdl_p.selected_or_first_available_variant -%}
+            <li
+              class="lt-bdl__karte"
+              data-karte
+              data-pid="{{ bdl_p.id }}"
+              data-handle="{{ bdl_p.handle | escape }}"
+              data-titel="{{ bdl_p.title | escape }}"
+            >
+              <script type="application/json" data-varianten>
+                [
+                  {%- assign bdl_v_erst = true -%}
+                  {%- for bdl_v in bdl_p.variants -%}
+                    {%- if bdl_v.available -%}
+                      {%- liquid
+                        assign bdl_bezug = ''
+                        if bdl_v.unit_price_measurement
+                          if bdl_v.unit_price_measurement.reference_value != 1
+                            assign bdl_bezug = bdl_v.unit_price_measurement.reference_value | append: ' '
+                          endif
+                          assign bdl_bezug = bdl_bezug | append: bdl_v.unit_price_measurement.reference_unit
+                        endif
+                      -%}
+                      {%- unless bdl_v_erst -%},{%- endunless -%}
+                      {%- assign bdl_v_erst = false -%}
+                      {"id": {{ bdl_v.id }}, "titel": {{ bdl_v.title | json }}, "preis": {{ bdl_v.price | plus: 0 }}, "grund": {{ bdl_v.unit_price | default: 0 | plus: 0 }}, "bezug": {{ bdl_bezug | json }}}
+                    {%- endif -%}
+                  {%- endfor -%}
+                ]
+              </script>
+              <button type="button" class="lt-bdl__bild" data-waehlen aria-pressed="false">
+                {%- if bdl_p.featured_image -%}
+                  <img
+                    src="{{ bdl_p.featured_image | image_url: width: 480 }}"
+                    srcset="{{ bdl_p.featured_image | image_url: width: 360 }} 360w, {{ bdl_p.featured_image | image_url: width: 480 }} 480w"
+                    sizes="(min-width: 990px) 190px, 45vw"
+                    width="480"
+                    height="480"
+                    alt="{{ bdl_p.title | escape }}"
+                    loading="{% if bdl_karte_nr <= 4 %}eager{% else %}lazy{% endif %}"
+                    data-bild
+                  >
+                {%- endif -%}
+                <span class="lt-bdl__haken" aria-hidden="true">{%- render 'lt-bdl-icon', icon: 'check' -%}</span>
+                <span class="lt-bdl__passt" data-passt hidden></span>
+              </button>
+              <p class="lt-bdl__name">{{ bdl_p.title | escape }}</p>
+              {%- liquid
+                assign bdl_wort = ''
+                assign bdl_icon = ''
+                unless bdl_p.handle == 'lifetime-nmn'
+                  for bdl_zeile in bdl_nutzen_zeilen
+                    assign bdl_teile = bdl_zeile | split: ':'
+                    assign bdl_zeile_handle = bdl_teile[0] | strip
+                    if bdl_zeile_handle == bdl_p.handle
+                      assign bdl_wort = bdl_teile[1] | strip
+                      assign bdl_icon = bdl_teile[2] | strip
+                    endif
+                  endfor
+                endunless
+              -%}
+              {%- if bdl_wort != blank -%}
+                <p class="lt-bdl__nutzen" data-nutzen="{{ bdl_wort | escape }}">{%- render 'lt-bdl-icon', icon: bdl_icon -%}<span>{{ bdl_wort | escape }}</span></p>
+              {%- elsif bdl_p.handle == 'lifetime-nmn' and section.settings.nmn_merkmal != blank -%}
+                <p class="lt-bdl__nutzen">{%- render 'lt-bdl-icon', icon: 'flask' -%}<span>{{ section.settings.nmn_merkmal | escape }}</span></p>
+              {%- endif -%}
+              <p class="lt-bdl__preis"><span data-preis>{{ bdl_v_erste.price | money }}</span> <s data-alt></s></p>
+              <p class="lt-bdl__grund" data-grund></p>
+              {%- if bdl_p.variants.size > 1 -%}
+                <div class="lt-bdl__groessen" role="radiogroup" aria-label="Größe">
+                  {%- for bdl_v in bdl_p.variants -%}
+                    {%- if bdl_v.available -%}
+                      <button type="button" role="radio" aria-checked="false" data-variante="{{ bdl_v.id }}">{{ bdl_v.title | escape }}</button>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+              {%- if bdl_p.handle == 'lifetime-nmn' -%}
+                <p class="lt-bdl__forschung">Nur zu Forschungs- und Analysezwecken</p>
+              {%- endif -%}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+
+      <aside class="lt-bdl__kasse is-leer" data-kasse aria-label="Deine Auswahl">
+        <div class="lt-bdl__stand">
+          <ol class="lt-bdl__plaetze" data-plaetze>
+            {%- for bdl_i in (1..bdl_plaetze) -%}
+              <li class="lt-bdl__platz">
+                <i></i>
+                <span>
+                  {%- if bdl_r1 > 0 and bdl_i == bdl_m1 -%}−{{ bdl_r1 }}&nbsp;%{%- endif -%}
+                  {%- if bdl_r2 > 0 and bdl_i == bdl_m2 -%}−{{ bdl_r2 }}&nbsp;%{%- endif -%}
+                  {%- if bdl_r3 > 0 and bdl_i == bdl_m3 -%}−{{ bdl_r3 }}&nbsp;%{%- endif -%}
+                </span>
+              </li>
+            {%- endfor -%}
+          </ol>
+          <p class="lt-bdl__mein" data-mein></p>
+          <p class="lt-bdl__zahl">
+            <b class="lt-bdl__gesamt" data-gesamt></b>
+            <s class="lt-bdl__statt" data-gesamt-alt></s>
+          </p>
+        </div>
+        <p class="lt-bdl__status" data-status aria-live="polite"></p>
+        <p class="lt-bdl__extra" data-extra hidden></p>
+        <button type="button" class="lt-bdl__knopf" data-kaufen disabled>Zur Kasse</button>
+        <p class="lt-bdl__sicher"><span data-versand></span>{{ section.settings.rueckgabe | default: '90 Tage Rückgabe' | escape }}</p>
+        <p class="lt-bdl__fehler" data-fehler role="alert" hidden></p>
+      </aside>
+    </div>
   </div>
 
-  <template data-icon-truck>{%- render 'lt-bdl-icon', icon: 'truck' -%}</template>
+  <template data-icon-plus>{%- render 'lt-bdl-icon', icon: 'plus' -%}</template>
   <script type="application/json" data-rabatt-ids>
     [
       {%- for bdl_c in bdl_rabatt_kollektionen -%}
@@ -200,6 +237,7 @@
 </lt-bundle-bau>
 
 <style>
+  /* Drei Schriftgrößen: 15 px (Name, Preis, Knopf), 12 px (Stufe, Größe, Nebenzeile), Summe groß. */
   .lt-bdl {
     display: block;
     background: var(--color-paper);
@@ -208,184 +246,102 @@
   }
   .lt-bdl__wrap { max-width: 1240px; margin: 0 auto; padding: var(--space-5) var(--space-4) 0; }
   .lt-bdl [hidden] { display: none !important; }
-
-  /* Kopf: nur die Überschrift, hell und ruhig (BJ 01.12.2026). Die Rabattstufen stehen einmal, in der Kasse. */
   .lt-bdl__kopf { margin: 0 0 var(--space-5); }
 
-  /* Fertige Stapel */
-  .lt-bdl__stapel {
-    display: flex;
-    gap: 10px;
-    margin: 0 calc(-1 * var(--space-4)) var(--space-4);
-    padding: 0 var(--space-4);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding-left: var(--space-4);
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .lt-bdl__stapel::-webkit-scrollbar { display: none; }
-  .lt-bdl__stapel-karte {
-    flex: 0 0 74%;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 2px 12px;
-    scroll-snap-align: start;
-    margin: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-white);
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-  }
-  .lt-bdl__stapel-karte[aria-pressed='true'] {
-    border-color: var(--color-dark);
-    box-shadow: inset 0 0 0 1px var(--color-dark);
-  }
-  .lt-bdl__stapel-bilder { grid-row: 1 / span 2; display: flex; }
-  .lt-bdl__stapel-bilder img {
-    width: 46px;
-    height: 46px;
-    margin-left: -14px;
-    border: 2px solid var(--color-white);
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--color-light-warm);
-  }
-  .lt-bdl__stapel-bilder img:first-child { margin-left: 0; }
-  .lt-bdl__stapel-preis { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
-  .lt-bdl__stapel-preis b { font-family: var(--font-heading); font-size: 20px; font-weight: 500; line-height: 1.1; }
-  .lt-bdl__stapel-preis s { font-size: 13px; color: var(--color-ink-muted); }
-  .lt-bdl__stapel-namen { font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); }
-
-  /* Produktkacheln */
+  /* Kacheln: Bild, Name, Preis. Die ganze Kachel ist der Schalter. */
   .lt-bdl__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: var(--space-5) var(--space-3);
     margin: 0;
     padding: 0 0 var(--space-5);
     list-style: none;
   }
-  .lt-bdl__karte {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 8px 8px 12px;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-md);
-    background: var(--color-white);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-  }
-  .lt-bdl__karte.is-gewaehlt {
-    border-color: var(--color-dark);
-    box-shadow: inset 0 0 0 1px var(--color-dark);
-  }
-  .lt-bdl__bildrahmen { position: relative; }
+  .lt-bdl__karte { display: flex; flex-direction: column; margin: 0; padding: 0; cursor: pointer; }
   .lt-bdl__bild {
+    position: relative;
     display: block;
     width: 100%;
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     background: var(--color-light-warm);
     aspect-ratio: 1;
     overflow: hidden;
     cursor: pointer;
+    transition: box-shadow 0.15s ease;
   }
   .lt-bdl__bild img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Ring außen mit hellem Abstand, damit er auch um das dunkle NMN-Bild steht */
+  .lt-bdl__karte.is-gewaehlt .lt-bdl__bild { box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-dark); }
   .lt-bdl__haken {
     position: absolute;
-    top: 8px;
-    left: 8px;
-    display: none;
+    top: var(--space-2);
+    right: var(--space-2);
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--color-gray-400);
     border-radius: 50%;
-    background: var(--color-dark);
-    box-shadow: 0 0 0 2px var(--color-paper);
+    background: var(--color-white);
     color: var(--color-paper);
-    font-size: 16px;
-    pointer-events: none;
+    font-size: 15px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
   }
-  .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { display: flex; }
-  .lt-bdl__info {
+  .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { box-shadow: 0 0 0 2px var(--color-paper); }
+  .lt-bdl__haken svg { visibility: hidden; }
+  /* Passt zur Auswahl: schmale Zeile auf dem Bild, dunkles Teal mit heller Schrift (Mint mit dunkler
+     Schrift war schlecht lesbar, BJ 01.12.2026), höchstens drei Kacheln gleichzeitig */
+  .lt-bdl__passt {
     position: absolute;
-    top: 2px;
-    right: 2px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    color: var(--color-ink-muted);
-    font-size: 22px;
-    text-decoration: none;
-  }
-  .lt-bdl__menge {
-    position: absolute;
-    right: 8px;
-    bottom: 8px;
-    display: flex;
-    align-items: center;
-    height: 40px;
-    border-radius: var(--radius-full);
+    left: var(--space-2);
+    bottom: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
     background: var(--color-dark);
-    /* heller Ring, damit Zähler und Haken auch auf dem dunklen NMN-Bild stehen */
-    box-shadow: 0 0 0 2px var(--color-paper);
     color: var(--color-paper);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+    animation: lt-bdl-preis 0.3s ease-out;
   }
-  .lt-bdl__menge button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    font-size: 20px;
-    cursor: pointer;
-  }
-  .lt-bdl__anzahl { min-width: 18px; font-family: var(--font-heading); font-size: 17px; font-weight: 500; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
-  .lt-bdl__karte:not(.is-gewaehlt) .lt-bdl__weniger,
-  .lt-bdl__karte:not(.is-gewaehlt) .lt-bdl__anzahl { display: none; }
-  .lt-bdl__name { margin: 10px 2px 0; font-size: 15px; font-weight: var(--weight-semibold); line-height: 1.25; color: var(--color-ink); }
-  .lt-bdl__groessen { display: flex; gap: 4px; margin: 8px 0 0; }
+  .lt-bdl__karte.is-gewaehlt .lt-bdl__haken { border-color: var(--color-dark); background: var(--color-dark); }
+  .lt-bdl__karte.is-gewaehlt .lt-bdl__haken svg { visibility: visible; }
+  .lt-bdl__name { margin: var(--space-2) 0 0; font-size: 15px; font-weight: var(--weight-medium); line-height: 1.3; color: var(--color-ink); }
+  .lt-bdl__nutzen { display: flex; align-items: center; gap: var(--space-1); margin: 2px 0 0; font-size: 15px; line-height: 1.3; color: var(--color-dark); }
+  .lt-bdl__nutzen svg { flex: none; font-size: 18px; }
+  .lt-bdl__preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: 2px 0 0; font-size: 15px; line-height: 1.3; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  .lt-bdl__preis s { font-size: 12px; color: var(--color-ink-muted); }
+  .lt-bdl__preis s:empty { display: none; }
+  .lt-bdl__preis .is-neu { animation: lt-bdl-preis 0.3s ease-out; }
+  /* Nur Bewegung, keine Deckkraft: Bleibt die Animation einmal stehen, sind Preis und Marke trotzdem lesbar */
+  @keyframes lt-bdl-preis { from { transform: translateY(-5px); } to { transform: translateY(0); } }
+  .lt-bdl__grund,
+  .lt-bdl__forschung { margin: 2px 0 0; font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
+  .lt-bdl__grund:empty { display: none; }
+  .lt-bdl__groessen { display: flex; gap: var(--space-1); margin: var(--space-2) 0 var(--space-1); }
   .lt-bdl__groessen button {
     flex: 1 1 0;
     min-width: 0;
-    height: 34px;
+    height: 32px;
     margin: 0;
     padding: 0;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-full);
     background: transparent;
-    color: var(--color-ink);
+    color: var(--color-ink-muted);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
   }
-  .lt-bdl__groessen button[aria-checked='true'] { border-color: var(--color-dark); background: var(--color-dark); color: var(--color-paper); }
-  .lt-bdl__preis { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: auto 2px 0; padding-top: 8px; font-variant-numeric: tabular-nums; }
-  .lt-bdl__preis b { font-family: var(--font-heading); font-size: 20px; font-weight: 500; line-height: 1.1; color: var(--color-ink); }
-  .lt-bdl__preis s { font-size: 13px; color: var(--color-ink-muted); }
-  .lt-bdl__grund { margin: 2px 2px 0; font-size: 11px; line-height: 1.3; color: var(--color-ink-muted); font-variant-numeric: tabular-nums; }
-  .lt-bdl__grund:empty { display: none; }
-  .lt-bdl__forschung { margin: 4px 2px 0; font-size: 11px; line-height: 1.3; color: var(--color-ink-muted); }
+  .lt-bdl__groessen button[aria-checked='true'] { border-color: var(--color-dark); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-dark); }
 
   /* Kasse: mobil Leiste am unteren Rand, am Desktop Karte rechts */
   .lt-bdl__kasse {
@@ -393,112 +349,132 @@
     bottom: 0;
     z-index: 999;
     margin: 0 calc(-1 * var(--space-4));
-    padding: 12px var(--space-4) calc(12px + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-2) var(--space-4) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid var(--color-border-strong);
     background: var(--color-white);
     color: var(--color-ink);
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
   }
-  .lt-bdl__pillen { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
-  .lt-bdl__pillen li {
+  .lt-bdl__stand { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-2); }
+
+  /* Plätze: je gewähltem Produkt füllt sich einer, darunter steht die Stufe */
+  .lt-bdl__plaetze { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .lt-bdl__platz { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); width: 40px; margin: 0; }
+  .lt-bdl__platz i {
     display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 5px;
-    margin: 0;
-    padding: 6px 0;
-    border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius-full);
-    line-height: 1;
-    white-space: nowrap;
-    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-  }
-  .lt-bdl__pillen b { font-size: 13px; font-weight: var(--weight-semibold); }
-  .lt-bdl__pillen span { font-size: 11px; opacity: 0.75; }
-  .lt-bdl__pillen span:empty { display: none; }
-  .lt-bdl__pillen li.is-an { border-color: var(--color-dark); background: var(--color-benefit-bg); }
-  .lt-bdl__pillen li.is-naechste span { opacity: 1; }
-  .lt-bdl__liste { display: none; }
-  .lt-bdl__extra { margin: 0 0 8px; font-size: 12px; opacity: 0.8; }
-  .lt-bdl__summe { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .lt-bdl__zahl { min-width: 0; }
-  .lt-bdl__gesamt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; color: inherit; font-variant-numeric: tabular-nums; }
-  .lt-bdl__gesamt b { font-family: var(--font-heading); font-size: 28px; font-weight: 500; line-height: 1.1; white-space: nowrap; }
-  .lt-bdl__gesamt s { font-size: 14px; opacity: 0.7; white-space: nowrap; }
-  .lt-bdl__spar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 4px 0 0; font-size: 13px; line-height: 1.3; color: inherit; font-variant-numeric: tabular-nums; }
-  .lt-bdl__spar [data-spar] { font-weight: var(--weight-semibold); color: var(--color-teal-text); }
-  .lt-bdl__versand { display: inline-flex; align-items: center; gap: 5px; opacity: 0.85; }
-  .lt-bdl__versand svg { font-size: 16px; }
-  .lt-bdl__leer { display: none; margin: 10px 0 0; font-family: var(--font-heading); font-size: 18px; line-height: 1.2; color: inherit; }
-  .lt-bdl__kasse.is-leer .lt-bdl__leer { display: block; }
-  .lt-bdl__kasse.is-leer .lt-bdl__gesamt,
-  .lt-bdl__kasse.is-leer .lt-bdl__spar { display: none; }
-  .lt-bdl__los { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .lt-bdl__knopf {
-    display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px dashed var(--color-gray-400);
+    border-radius: 50%;
+    background: transparent;
+    font-style: normal;
+    overflow: hidden;
+  }
+  .lt-bdl__platz.is-voll i { border: 1px solid var(--color-dark); background: var(--color-light-warm); }
+  .lt-bdl__platz img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Vorschlag im nächsten offenen Platz: Produkt blass, Plus darüber, ein Tipp nimmt es dazu */
+  .lt-bdl__platz button {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-light-warm);
+    color: var(--color-dark);
+    font-size: 18px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .lt-bdl__platz button img { opacity: 0.35; }
+  .lt-bdl__platz button svg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  .lt-bdl__platz span {
+    padding: 3px 6px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    line-height: 1;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .lt-bdl__platz span:empty { visibility: hidden; }
+  .lt-bdl__platz.is-an span { background: var(--color-benefit-bg); color: var(--color-ink); }
+  /* Der nächste offene Platz ist das Ziel: dunkler Ring, Stufe in Textfarbe */
+  .lt-bdl__platz.is-naechste i { border-color: var(--color-dark); }
+  .lt-bdl__platz.is-naechste span { color: var(--color-ink); }
+  .lt-bdl__platz.is-neu i { animation: lt-bdl-rein 0.25s ease-out; }
+  .lt-bdl__platz.is-erreicht span { animation: lt-bdl-stufe 0.45s ease-out; }
+  @keyframes lt-bdl-rein { from { transform: scale(0.6); } to { transform: scale(1); } }
+  @keyframes lt-bdl-stufe { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .lt-bdl__platz.is-mehr i { border: 0; font-size: 12px; color: var(--color-ink-muted); }
+  .lt-bdl__mein { display: none; }
+
+  .lt-bdl__zahl { min-width: 0; margin: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lt-bdl__gesamt { display: block; font-family: var(--font-heading); font-size: var(--text-h2); font-weight: var(--weight-medium); line-height: 32px; }
+  .lt-bdl__statt { display: block; margin: var(--space-1) 0 0; padding: 3px 0; font-size: 12px; line-height: 1; color: var(--color-ink-muted); }
+  .lt-bdl__kasse.is-leer .lt-bdl__zahl { visibility: hidden; }
+  .lt-bdl__status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lt-bdl__extra { margin: 0 0 var(--space-2); font-size: 12px; color: var(--color-ink-muted); }
+  .lt-bdl__knopf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     height: 48px;
     margin: 0;
-    padding: 0 26px;
+    padding: 0 var(--space-5);
     border: 0;
     border-radius: var(--radius-full);
     background: var(--color-dark);
     color: var(--color-paper);
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: 15px;
     font-weight: var(--weight-semibold);
     line-height: 1;
-    text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: transform 0.2s ease, opacity 0.2s ease;
+    transition: opacity 0.2s ease;
   }
   .lt-bdl__knopf:disabled { opacity: 0.45; cursor: default; }
   .lt-bdl__knopf.is-laedt { opacity: 0.7; cursor: progress; }
-  .lt-bdl__fehler { margin: 8px 0 0; font-size: 13px; color: var(--color-promo); }
+  .lt-bdl__sicher { margin: var(--space-2) 0 0; font-size: 12px; line-height: 1.3; color: var(--color-ink-muted); text-align: center; }
+  .lt-bdl__fehler { margin: var(--space-2) 0 0; font-size: 12px; color: var(--color-promo); }
 
-  .lt-bdl button:focus-visible,
-  .lt-bdl a:focus-visible { outline: 2px solid var(--color-teal-dark); outline-offset: 2px; }
+  .lt-bdl button:focus-visible { outline: 2px solid var(--color-teal-dark); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .lt-bdl * { transition: none !important; }
+    .lt-bdl * { transition: none !important; animation: none !important; }
   }
 
   @media (min-width: 600px) {
     .lt-bdl__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .lt-bdl__stapel-karte { flex-basis: 44%; }
   }
 
   @media (min-width: 990px) {
     .lt-bdl__wrap { padding: var(--space-7) var(--space-6) var(--space-8); }
-    .lt-bdl__layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-7); align-items: start; }
     .lt-bdl__kopf { margin-bottom: var(--space-6); }
-    .lt-bdl__stapel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 var(--space-5); padding: 0; overflow: visible; }
-    .lt-bdl__stapel-karte { grid-template-columns: 1fr; gap: 6px; padding: 14px; }
-    .lt-bdl__stapel-bilder { grid-row: auto; }
-    .lt-bdl__grid { gap: 14px; padding-bottom: 0; }
-    .lt-bdl__karte { padding: 10px 10px 14px; }
-    .lt-bdl__name { font-size: 16px; }
+    .lt-bdl__layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-7); align-items: start; }
+    .lt-bdl__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); padding-bottom: 0; }
 
-    .lt-bdl__kasse { top: var(--lt-bdl-top, 24px); bottom: auto; margin: 0; padding: 22px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); box-shadow: none; }
-    .lt-bdl__pillen { gap: 8px; margin-bottom: 18px; }
-    .lt-bdl__pillen li { flex-direction: column; align-items: center; gap: 5px; padding: 14px 4px 12px; border-radius: var(--radius-md); }
-    .lt-bdl__pillen b { font-family: var(--font-heading); font-size: 28px; font-weight: var(--weight-medium); }
-    .lt-bdl__pillen span { font-size: 12px; opacity: 1; }
-    .lt-bdl__liste { display: block; margin: 0 0 16px; padding: 0; list-style: none; }
-    .lt-bdl__liste li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; margin: 0; padding: 8px 0; border-top: 1px solid var(--color-gray-200); font-size: 14px; line-height: 1.3; }
-    .lt-bdl__liste li:first-child { border-top: 0; }
-    .lt-bdl__liste img { display: block; width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-light-warm); }
-    .lt-bdl__liste span { min-width: 0; }
-    .lt-bdl__liste b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .lt-bdl__summe { flex-direction: column; align-items: stretch; gap: 16px; padding-top: 16px; border-top: 1px solid var(--color-gray-200); }
-    .lt-bdl__gesamt b { font-size: 40px; }
-    .lt-bdl__gesamt s { font-size: 16px; }
-    .lt-bdl__spar { margin-top: 8px; font-size: 14px; }
-    .lt-bdl__los { align-items: stretch; }
-    .lt-bdl__knopf { height: 54px; font-size: 17px; }
-    .lt-bdl__knopf:not(:disabled):hover { transform: translateY(-1px); }
+    .lt-bdl__kasse { top: var(--lt-bdl-top, 24px); bottom: auto; margin: 0; padding: var(--space-5); border: 1px solid var(--color-border-strong); border-radius: var(--radius-lg); }
+    .lt-bdl__stand { flex-direction: column; align-items: stretch; gap: var(--space-5); margin-bottom: var(--space-5); }
+    .lt-bdl__plaetze { gap: var(--space-2); }
+    .lt-bdl__platz { flex: 1 1 0; width: auto; min-width: 0; gap: var(--space-2); }
+    .lt-bdl__platz i { width: 100%; max-width: 60px; height: auto; aspect-ratio: 1; }
+    .lt-bdl__platz button { font-size: 28px; }
+    .lt-bdl__platz.is-mehr i { font-size: 15px; }
+    .lt-bdl__mein { display: block; margin: calc(-1 * var(--space-2)) 0 0; font-size: 15px; line-height: 1.4; color: var(--color-ink); }
+    .lt-bdl__mein:empty { display: none; }
+    .lt-bdl__zahl { display: flex; align-items: baseline; gap: var(--space-2); text-align: left; }
+    .lt-bdl__gesamt { font-size: var(--text-h1); line-height: 1.1; }
+    .lt-bdl__statt { margin: 0; padding: 0; font-size: 15px; }
+    .lt-bdl__sicher { margin-top: var(--space-3); }
+    .lt-bdl__kasse.is-leer .lt-bdl__zahl { display: none; }
+    .lt-bdl__knopf { height: 52px; }
   }
 </style>
 
@@ -506,7 +482,7 @@
   (function () {
     if (customElements.get('lt-bundle-bau')) return;
 
-    var SPEICHER = 'lt_bdl_auswahl';
+    var SPEICHER = 'lt_bdl_min_auswahl';
     var MAX_JE_PRODUKT = 9;
 
     // Stufen aus data-stufen ("ab:prozent,…"), also aus den Section-Settings. Es gilt die höchste erreichte.
@@ -520,12 +496,17 @@
     // (29,90 € mit 25 % = 22,43 €, nicht 22,42 €), die Zeile ist Stückpreis mal Menge.
     // Am 01.12.2026 per draftOrderCalculate nachgerechnet. Bei 10 und 20 % gibt es keine halben Cent.
     function nachRabatt(cent, pct) { return cent - Math.floor(cent * pct / 100); }
+    // „Trans-Resveratrol Kapseln“ wird im Hinweis zu „Resveratrol“, „NAD⁺ (liposomal)“ zu „NAD⁺“
+    function kurz(titel) {
+      return titel.replace(/\s*\([^)]*\)/g, '').replace(/\s+(Kapseln|Pulver|Spray)$/i, '').replace(/\s+Monohydrat$/i, '').replace(/^Trans-/, '');
+    }
+    var NMN = 'lifetime-nmn';
+    var NAD = 'nad-booster';
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
       });
     }
-    function kurz(titel) { return titel.replace(/\s+(Kapseln|Pulver)$/i, '').replace(/\s*\([^)]*\)/g, ''); }
 
     class LtBundleBau extends HTMLElement {
       connectedCallback() {
@@ -538,10 +519,8 @@
           var t = x.split(':');
           return { ab: Number(t[0]) || 0, pct: Number(t[1]) || 0 };
         }).filter(function (s) { return s.ab > 0 && s.pct > 0; });
-        this.versandKosten = Number(this.dataset.versandKosten) || 0;
         this.versandFrei = Number(this.dataset.versandFrei) || 0;
         this.wurzel = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-        this.truck = (this.querySelector('[data-icon-truck]') || {}).innerHTML || '';
 
         this.rabattIds = {};
         try {
@@ -557,10 +536,12 @@
           try { varianten = JSON.parse(karte.querySelector('[data-varianten]').textContent); } catch (e) {}
           if (!varianten.length) { karte.hidden = true; return; }
           var bild = karte.querySelector('[data-bild]');
+          var nutzen = karte.querySelector('[data-nutzen]');
           var p = {
             id: Number(karte.dataset.pid),
             handle: karte.dataset.handle,
             titel: karte.dataset.titel,
+            nutzen: nutzen ? nutzen.dataset.nutzen : '',
             bild: bild ? bild.currentSrc || bild.src : '',
             varianten: varianten,
             karte: karte
@@ -570,40 +551,37 @@
           self.produkte.push(p);
         });
 
-        this.menge = {};     // Varianten-ID -> Stück
+        this.menge = {};     // Varianten-ID -> Stück (antippen setzt 1, mehr kommt nur aus dem Warenkorb)
         this.aktiv = {};     // Produkt-ID -> gezeigte Variante
         this.beruehrt = {};  // Varianten, die diese Seite im Warenkorb führt
         this.korb = [];      // Zeilen des Warenkorbs beim Laden
 
-        // Fertige Stapel auflösen
-        this.stapel = [];
-        this.querySelectorAll('[data-stapel]').forEach(function (knopf) {
-          var teile = [];
-          var ok = true;
-          knopf.dataset.stapel.split(',').forEach(function (roh) {
-            var s = roh.trim();
-            if (!s) return;
-            var handle = s.split(':')[0].trim();
-            var groesse = (s.split(':')[1] || '').trim().toLowerCase();
-            var p = self.nachHandle[handle];
-            if (!p) { ok = false; return; }
-            var v = p.varianten[0];
-            if (groesse) {
-              v = p.varianten.filter(function (x) { return x.titel.toLowerCase() === groesse; })[0];
-              if (!v) { ok = false; return; }
-            }
-            teile.push(v);
-          });
-          if (!ok || !teile.length) return;
-          knopf.hidden = false;
-          self.stapel.push({ knopf: knopf, teile: teile });
+        // Startauswahl auflösen ("handle" oder "handle:Größe", mit Komma). Fehlt ein Teil, gibt es keine.
+        this.start = [];
+        var ok = true;
+        (this.dataset.start || '').split(',').forEach(function (roh) {
+          var s = roh.trim();
+          if (!s) return;
+          var p = self.nachHandle[s.split(':')[0].trim()];
+          var groesse = (s.split(':')[1] || '').trim().toLowerCase();
+          if (!p) { ok = false; return; }
+          var v = p.varianten[0];
+          if (groesse) {
+            v = p.varianten.filter(function (x) { return x.titel.toLowerCase() === groesse; })[0];
+            if (!v) { ok = false; return; }
+          }
+          self.start.push(v);
         });
+        if (!ok) this.start = [];
 
-        // Gezeigte Größe je Produkt: die aus dem ersten Stapel, sonst die erste
+        // Gezeigte Größe je Produkt: die aus der Startauswahl, sonst die erste
         this.produkte.forEach(function (p) { self.aktiv[p.id] = p.varianten[0].id; });
-        for (var i = this.stapel.length - 1; i >= 0; i--) {
-          this.stapel[i].teile.forEach(function (v) { self.aktiv[v.produkt.id] = v.id; });
-        }
+        this.start.forEach(function (v) { self.aktiv[v.produkt.id] = v.id; });
+
+        // Was zusammenpasst: "a+b,c+d", die Reihenfolge ist die Rangfolge
+        this.paare = (this.dataset.paare || '').split(',').map(function (x) { return x.split('+'); })
+          .filter(function (x) { return x.length === 2 && x[0] && x[1]; });
+        this.plus = (this.querySelector('[data-icon-plus]') || {}).innerHTML || '';
 
         this.addEventListener('click', this.klick.bind(this));
         this.chatPlatz();
@@ -646,6 +624,7 @@
       }
       // Einmalkauf-Zeilen der Produkte dieser Seite gehören der Seite: je Produkt eine Größe.
       // Alles andere (Abo-Zeilen, zweite Größe, fremde Produkte) bleibt im Warenkorb, wie es ist.
+      // Die Stückzahl aus dem Warenkorb bleibt erhalten, auch wenn die Kachel nur an und aus kennt.
       korbUebernehmen(alsAuswahl) {
         var self = this;
         var jeProdukt = {};
@@ -671,8 +650,8 @@
             self.menge[z.variant_id] = Math.min(z.quantity, MAX_JE_PRODUKT);
           }
         });
-        if (alsAuswahl && !treffer.length && this.dataset.vorauswahl === 'true' && this.stapel.length) {
-          this.stapelSetzen(this.stapel[0]);
+        if (alsAuswahl && !treffer.length) {
+          this.start.forEach(function (v) { self.menge[v.id] = 1; });
         }
       }
       fremd() {
@@ -707,57 +686,63 @@
           summe += z.summe;
         });
         var frei = f.abo || this.versandFrei <= 0 || summe + f.summe >= this.versandFrei;
-        return {
-          zeilen: zeilen, n: n, nGesamt: n + f.stueck, pct: pct, normal: normal, summe: summe,
-          frei: frei, fehlt: Math.max(0, this.versandFrei - summe - f.summe), fremd: f
-        };
+        return { zeilen: zeilen, n: n, nGesamt: n + f.stueck, pct: pct, normal: normal, summe: summe, frei: frei, fremd: f };
       }
       geld(cent) {
         var s = (Math.round(cent) / 100).toFixed(2).replace('.', ',');
-        return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ' + this.symbol;
+        return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' ' + this.symbol;
       }
-      stapelSetzen(st) {
+
+      // Was passt zur Auswahl? Je Paar-Zeile: Ist ein Partner gewählt und der andere offen, wird der
+      // offene vorgeschlagen, der gewählte ist der Grund. Höchstens drei, in der Rangfolge der Zeilen.
+      // NMN ist nie der Grund, und NMN und NAD⁺ werden nie füreinander vorgeschlagen.
+      tipps() {
         var self = this;
-        this.menge = {};
-        st.teile.forEach(function (v) {
-          self.aktiv[v.produkt.id] = v.id;
-          self.menge[v.id] = (self.menge[v.id] || 0) + 1;
+        var an = {};
+        this.produkte.forEach(function (p) { if ((self.menge[self.aktiv[p.id]] || 0) > 0) an[p.handle] = true; });
+        var liste = [];
+        var drin = {};
+        this.paare.forEach(function (paar) {
+          [[paar[0], paar[1]], [paar[1], paar[0]]].forEach(function (x) {
+            var grund = self.nachHandle[x[0]];
+            var p = self.nachHandle[x[1]];
+            if (!grund || !p || !an[x[0]] || an[x[1]] || drin[x[1]]) return;
+            if (x[0] === NMN) return;
+            if ((x[1] === NMN && an[NAD]) || (x[1] === NAD && an[NMN])) return;
+            drin[x[1]] = true;
+            liste.push({ p: p, grund: grund });
+          });
         });
-      }
-      stapelAktiv(st, r) {
-        if (r.zeilen.length !== st.teile.length) return false;
-        var self = this;
-        return st.teile.every(function (v) { return self.aktiv[v.produkt.id] === v.id && self.menge[v.id] === 1; });
+        return liste.slice(0, 3);
       }
 
       // ---------- Bedienung ----------
+      // Kachel antippen: an oder aus. Größe antippen: Größe setzen und wählen.
+      // Vorschlag im offenen Platz antippen: dazunehmen.
       klick(e) {
-        var ziel = e.target.closest('[data-waehlen],[data-plus],[data-minus],[data-variante],[data-stapel],[data-kaufen]');
-        if (!ziel || !this.contains(ziel)) return;
-        if (ziel.hasAttribute('data-kaufen')) { this.kaufen(); return; }
-        if (ziel.hasAttribute('data-stapel')) {
-          var st = this.stapel.filter(function (s) { return s.knopf === ziel; })[0];
-          if (st) { this.stapelSetzen(st); this.merken(); this.zeichne(); }
+        if (e.target.closest('[data-kaufen]')) { this.kaufen(); return; }
+        var tipp = e.target.closest('[data-tipp]');
+        if (tipp) {
+          var tp = this.nachHandle[tipp.dataset.tipp];
+          if (tp) { this.menge[this.aktiv[tp.id]] = 1; this.merken(); this.zeichne(); }
           return;
         }
-        var karte = ziel.closest('[data-karte]');
-        if (!karte) return;
+        var karte = e.target.closest('[data-karte]');
+        if (!karte || !this.contains(karte)) return;
         var pid = Number(karte.dataset.pid);
         var vid = this.aktiv[pid];
         var q = this.menge[vid] || 0;
-        if (ziel.hasAttribute('data-variante')) {
-          var neu = Number(ziel.dataset.variante);
-          if (neu === vid || !this.nachVariante[neu]) return;
+        var groesse = e.target.closest('[data-variante]');
+        if (groesse) {
+          var neu = Number(groesse.dataset.variante);
+          if (!this.nachVariante[neu]) return;
           delete this.menge[vid];
           this.aktiv[pid] = neu;
-          if (q > 0) this.menge[neu] = q;
-        } else if (ziel.hasAttribute('data-waehlen')) {
-          if (q > 0) return;
+          this.menge[neu] = q || 1;
+        } else if (q > 0) {
+          delete this.menge[vid];
+        } else {
           this.menge[vid] = 1;
-        } else if (ziel.hasAttribute('data-plus')) {
-          this.menge[vid] = Math.min(q + 1, MAX_JE_PRODUKT);
-        } else if (ziel.hasAttribute('data-minus')) {
-          if (q <= 1) delete this.menge[vid]; else this.menge[vid] = q - 1;
         }
         this.merken();
         this.zeichne();
@@ -767,19 +752,32 @@
       zeichne() {
         var self = this;
         var r = this.rechne();
-        var pctKarte = stufe(Math.max(r.nGesamt, 1));
+        var tipps = this.tipps();
 
         this.produkte.forEach(function (p) {
           var v = self.nachVariante[self.aktiv[p.id]];
-          var q = self.menge[v.id] || 0;
+          var an = (self.menge[v.id] || 0) > 0;
           var k = p.karte;
-          k.classList.toggle('is-gewaehlt', q > 0);
-          k.querySelector('[data-anzahl]').textContent = q;
-          k.querySelector('[data-preis]').textContent = self.geld(nachRabatt(v.preis, pctKarte));
-          k.querySelector('[data-alt]').textContent = pctKarte > 0 ? self.geld(v.preis) : '';
-          k.querySelector('[data-grund]').textContent = v.grund > 0 && v.bezug
-            ? self.geld(nachRabatt(v.grund, pctKarte)) + ' / ' + v.bezug
-            : '';
+          k.classList.toggle('is-gewaehlt', an);
+          var tipp = tipps.filter(function (t) { return t.p === p; })[0];
+          var passt = k.querySelector('[data-passt]');
+          passt.textContent = tipp ? 'Passt zu ' + kurz(tipp.grund.titel) : '';
+          passt.hidden = !tipp;
+          k.querySelector('[data-waehlen]').setAttribute('aria-pressed', an ? 'true' : 'false');
+          // Gewählt: Preis in der geltenden Stufe. Offen: Preis als nächstes Produkt (Stufe bei einem Stück mehr).
+          var pct = an ? r.pct : stufe(r.nGesamt + 1);
+          var preis = k.querySelector('[data-preis]');
+          var neu = self.geld(nachRabatt(v.preis, pct));
+          if (preis.textContent !== neu) {
+            preis.textContent = neu;
+            if (self.gezeichnet) {
+              preis.classList.remove('is-neu');
+              void preis.offsetWidth;
+              preis.classList.add('is-neu');
+            }
+          }
+          k.querySelector('[data-alt]').textContent = pct > 0 ? self.geld(v.preis) : '';
+          k.querySelector('[data-grund]').textContent = v.grund > 0 && v.bezug ? self.geld(nachRabatt(v.grund, pct)) + ' / ' + v.bezug : '';
           k.querySelectorAll('[data-variante]').forEach(function (b) {
             b.setAttribute('aria-checked', Number(b.dataset.variante) === v.id ? 'true' : 'false');
           });
@@ -787,58 +785,59 @@
 
         // Geltende Stufe: die höchste erreichte. Nächste Stufe: die kleinste Stückzahl über der Auswahl.
         var aktivAb = 0;
-        var naechste = 0;
+        var naechste = null;
+        var plaetze = 0;
+        var jeAb = {};
         STUFEN.forEach(function (st) {
+          jeAb[st.ab] = st.pct;
+          if (st.ab > plaetze) plaetze = st.ab;
           if (st.ab <= r.nGesamt && st.ab > aktivAb) aktivAb = st.ab;
-          if (st.ab > r.nGesamt && (!naechste || st.ab < naechste)) naechste = st.ab;
-        });
-        this.querySelectorAll('[data-stufe]').forEach(function (el) {
-          var ab = Number(el.dataset.stufe);
-          var erreicht = r.nGesamt >= ab;
-          // Mint trägt nur die Stufe, die gerade gilt (BJ 26.11.2026: weniger Grün)
-          el.classList.toggle('is-an', ab === aktivAb);
-          el.classList.toggle('is-naechste', ab === naechste);
-          var noch = el.querySelector('[data-noch]');
-          if (noch) noch.textContent = erreicht ? (ab === 1 ? '1 Produkt' : 'ab ' + ab) : 'noch ' + (ab - r.nGesamt);
+          if (st.ab > r.nGesamt && (!naechste || st.ab < naechste.ab)) naechste = st;
         });
 
-        this.stapel.forEach(function (st) {
-          var normal = 0;
-          var pct = stufe(st.teile.length);
-          var summe = 0;
-          st.teile.forEach(function (v) { normal += v.preis; summe += nachRabatt(v.preis, pct); });
-          if (!st.gebaut) {
-            st.gebaut = true;
-            st.knopf.innerHTML =
-              '<span class="lt-bdl__stapel-bilder">' + st.teile.map(function (v) {
-                return v.produkt.bild ? '<img src="' + esc(v.produkt.bild) + '" alt="" width="46" height="46" loading="lazy">' : '';
-              }).join('') + '</span>' +
-              '<span class="lt-bdl__stapel-preis"><b>' + self.geld(summe) + '</b><s>' + self.geld(normal) + '</s></span>' +
-              '<span class="lt-bdl__stapel-namen">' + st.teile.map(function (v) {
-                return esc(kurz(v.produkt.titel) + (v.produkt.varianten.length > 1 ? ' ' + v.titel : ''));
-              }).join(' + ') + '</span>';
-          }
-          st.knopf.setAttribute('aria-pressed', self.stapelAktiv(st, r) ? 'true' : 'false');
+        // Plätze: erst, was schon im Warenkorb liegt (ohne Bild), dann die Auswahl mit ihrem Produktbild
+        var bilder = [];
+        var woerter = [];
+        for (var f = 0; f < r.fremd.stueck; f++) bilder.push('');
+        r.zeilen.forEach(function (z) {
+          var p = z.v.produkt;
+          for (var i = 0; i < z.q; i++) bilder.push(p.bild);
+          if (p.nutzen && woerter.indexOf(p.nutzen) < 0) woerter.push(p.nutzen);
         });
+        this.querySelector('[data-mein]').textContent = woerter.join(' · ');
+        var html = '';
+        for (var i = 1; i <= plaetze; i++) {
+          var voll = i <= bilder.length;
+          var vorschlag = !voll && i === bilder.length + 1 && tipps.length ? tipps[0].p : null;
+          html += '<li class="lt-bdl__platz' + (voll ? ' is-voll' : '') + (i === aktivAb ? ' is-an' : '') +
+            (naechste && i === naechste.ab ? ' is-naechste' : '') +
+            (voll && this.vorN !== undefined && i > this.vorN ? ' is-neu' : '') +
+            (i === aktivAb && this.vorAb !== undefined && aktivAb > this.vorAb ? ' is-erreicht' : '') + '">' +
+            '<i>' + (voll && bilder[i - 1] ? '<img src="' + esc(bilder[i - 1]) + '" alt="" width="60" height="60">' : '') +
+            (vorschlag ? '<button type="button" data-tipp="' + esc(vorschlag.handle) + '" aria-label="' + esc(vorschlag.titel) + ' dazunehmen">' +
+              (vorschlag.bild ? '<img src="' + esc(vorschlag.bild) + '" alt="" width="60" height="60">' : '') + this.plus + '</button>' : '') + '</i>' +
+            '<span>' + (jeAb[i] ? '−' + jeAb[i] + ' %' : '') + '</span></li>';
+        }
+        if (bilder.length > plaetze) html += '<li class="lt-bdl__platz is-mehr"><i>+' + (bilder.length - plaetze) + '</i><span></span></li>';
+        this.querySelector('[data-plaetze]').innerHTML = html;
+        // Stand merken: Nur ein neu gefüllter Platz springt herein, nur eine neu erreichte Stufe federt
+        this.vorN = bilder.length;
+        this.vorAb = aktivAb;
 
-        var kasse = this.querySelector('[data-kasse]');
-        kasse.classList.toggle('is-leer', r.n === 0);
+        this.querySelector('[data-status]').textContent = r.n === 0 ? '' :
+          (r.pct > 0 ? r.pct + ' % Rabatt' : 'Noch kein Rabatt') +
+          (naechste ? ', noch ' + (naechste.ab - r.nGesamt) + (naechste.ab - r.nGesamt === 1 ? ' Produkt' : ' Produkte') + ' bis ' + naechste.pct + ' %' : '');
+
+        this.querySelector('[data-kasse]').classList.toggle('is-leer', r.n === 0);
         this.querySelector('[data-gesamt]').textContent = this.geld(r.summe);
         this.querySelector('[data-gesamt-alt]').textContent = r.normal > r.summe ? this.geld(r.normal) : '';
-        this.querySelector('[data-spar]').textContent = r.normal > r.summe ? 'Du sparst ' + this.geld(r.normal - r.summe) : '';
-        this.querySelector('[data-versand]').innerHTML = this.truck + '<span>' +
-          (r.frei ? 'Versandfrei' : 'Noch ' + this.geld(r.fehlt) + ' bis versandfrei') + '</span>';
+        this.querySelector('[data-versand]').textContent = r.n > 0 && r.frei ? 'Versandfrei · ' : '';
         var extra = this.querySelector('[data-extra]');
         extra.hidden = r.fremd.stueck === 0;
         extra.textContent = r.fremd.stueck === 0 ? '' : 'Plus ' + r.fremd.stueck + (r.fremd.stueck === 1 ? ' Produkt' : ' Produkte') + ' aus deinem Warenkorb';
-        this.querySelector('[data-liste]').innerHTML = r.zeilen.map(function (z) {
-          var p = z.v.produkt;
-          return '<li>' + (p.bild ? '<img src="' + esc(p.bild) + '" alt="" width="44" height="44" loading="lazy">' : '<i></i>') +
-            '<span>' + (z.q > 1 ? z.q + ' × ' : '') + esc(p.titel) + (p.varianten.length > 1 ? ' ' + esc(z.v.titel) : '') + '</span>' +
-            '<b>' + self.geld(z.summe) + '</b></li>';
-        }).join('');
         var knopf = this.querySelector('[data-kaufen]');
         if (!knopf.classList.contains('is-laedt')) knopf.disabled = r.n === 0;
+        this.gezeichnet = true;
       }
 
       // Chat-Blase (Shopify Inbox) mobil über die Leiste heben, solange die Leiste im Bild ist.
@@ -997,34 +996,47 @@
       "max": 50,
       "step": 5,
       "unit": "%",
-      "default": 0
+      "default": 25
     },
     {
       "type": "textarea",
       "id": "handles",
       "label": "Produkte (Handles mit Komma, in Reihenfolge)",
-      "default": "nad-booster,lifetime-nmn,spermidin-kapseln,resveratrol-kapseln,caakg-kapseln,fisetin-kapseln,betain-tmg-kapseln,hyaluron,schlafspray-mit-melatonin,vitamin-d3-k2-spray,kreatin-monohydrat-pulver,vitamin-b-komplex-kapseln,astaxanthin-kapseln"
+      "default": "lifetime-nmn,resveratrol-kapseln,spermidin-kapseln,nad-booster,caakg-kapseln,fisetin-kapseln,betain-tmg-kapseln,hyaluron,schlafspray-mit-melatonin,vitamin-d3-k2-spray,kreatin-monohydrat-pulver,vitamin-b-komplex-kapseln,astaxanthin-kapseln"
     },
     {
-      "type": "checkbox",
-      "id": "vorauswahl",
-      "label": "Ersten Stapel vorbelegen",
-      "default": true
-    }
-  ],
-  "blocks": [
+      "type": "text",
+      "id": "start_auswahl",
+      "label": "Beim Laden vorbelegt",
+      "info": "Handles mit Komma, Größe mit Doppelpunkt. NMN und NAD⁺ nie zusammen. Leer: keine Vorauswahl.",
+      "default": "lifetime-nmn:60 g, resveratrol-kapseln, spermidin-kapseln"
+    },
     {
-      "type": "stapel",
-      "name": "Stapel",
-      "limit": 3,
-      "settings": [
-        {
-          "type": "text",
-          "id": "items",
-          "label": "Produkte",
-          "info": "Handles mit Komma. Größe mit Doppelpunkt: lifetime-nmn:60 g"
-        }
-      ]
+      "type": "textarea",
+      "id": "nutzen",
+      "label": "Nutzen je Produkt",
+      "info": "Je Zeile: handle: Wort: icon. NMN bekommt nie eines.",
+      "default": "resveratrol-kapseln: Zellschutz: shield-check\nspermidin-kapseln: Autophagie: recycle\nnad-booster: Zellenergie: lightning\ncaakg-kapseln: Stoffwechsel: fire\nfisetin-kapseln: Zellalterung: hourglass\nbetain-tmg-kapseln: Methylierung: dna\nhyaluron: Haut: drop\nschlafspray-mit-melatonin: Schlaf: moon\nvitamin-d3-k2-spray: Knochen: bone\nkreatin-monohydrat-pulver: Muskeln: barbell\nvitamin-b-komplex-kapseln: Gehirn: brain\nastaxanthin-kapseln: Haut: drop"
+    },
+    {
+      "type": "textarea",
+      "id": "paare",
+      "label": "Passt zusammen",
+      "info": "Je Zeile: handle + handle, wichtigste zuerst. NMN und NAD⁺ nie zusammen.",
+      "default": "lifetime-nmn + resveratrol-kapseln\nresveratrol-kapseln + spermidin-kapseln\nspermidin-kapseln + fisetin-kapseln\ncaakg-kapseln + kreatin-monohydrat-pulver\nnad-booster + spermidin-kapseln\nspermidin-kapseln + caakg-kapseln\nresveratrol-kapseln + caakg-kapseln\nlifetime-nmn + caakg-kapseln\nnad-booster + fisetin-kapseln\nresveratrol-kapseln + kreatin-monohydrat-pulver\nbetain-tmg-kapseln + resveratrol-kapseln\nlifetime-nmn + betain-tmg-kapseln\nlifetime-nmn + kreatin-monohydrat-pulver\nvitamin-d3-k2-spray + caakg-kapseln\nvitamin-b-komplex-kapseln + betain-tmg-kapseln\nhyaluron + astaxanthin-kapseln"
+    },
+    {
+      "type": "text",
+      "id": "nmn_merkmal",
+      "label": "NMN: Produktmerkmal",
+      "info": "Nur ein Merkmal des Stoffs, keine Wirkung (VSW-Vergleich).",
+      "default": "Uthever®"
+    },
+    {
+      "type": "text",
+      "id": "rueckgabe",
+      "label": "Zeile unter dem Knopf",
+      "default": "90 Tage Rückgabe"
     }
   ]
 }
