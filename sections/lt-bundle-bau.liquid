@@ -516,6 +516,10 @@
       STUFEN.forEach(function (s) { if (n >= s.ab && s.pct > pct) pct = s.pct; });
       return pct;
     }
+    // Rabatt je Stück wie an der Shopify-Kasse: halbe Cent fallen zugunsten des Shops weg
+    // (29,90 € mit 25 % = 22,43 €, nicht 22,42 €), die Zeile ist Stückpreis mal Menge.
+    // Am 01.12.2026 per draftOrderCalculate nachgerechnet. Bei 10 und 20 % gibt es keine halben Cent.
+    function nachRabatt(cent, pct) { return cent - Math.floor(cent * pct / 100); }
     function esc(s) {
       return String(s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -698,8 +702,7 @@
         var summe = 0;
         zeilen.forEach(function (z) {
           z.normal = z.v.preis * z.q;
-          // wie Shopify: Rabatt je Zeile, kaufmännisch gerundet
-          z.summe = z.normal - Math.round(z.normal * pct / 100);
+          z.summe = nachRabatt(z.v.preis, pct) * z.q;
           normal += z.normal;
           summe += z.summe;
         });
@@ -772,10 +775,10 @@
           var k = p.karte;
           k.classList.toggle('is-gewaehlt', q > 0);
           k.querySelector('[data-anzahl]').textContent = q;
-          k.querySelector('[data-preis]').textContent = self.geld(v.preis - Math.round(v.preis * pctKarte / 100));
+          k.querySelector('[data-preis]').textContent = self.geld(nachRabatt(v.preis, pctKarte));
           k.querySelector('[data-alt]').textContent = pctKarte > 0 ? self.geld(v.preis) : '';
           k.querySelector('[data-grund]').textContent = v.grund > 0 && v.bezug
-            ? self.geld(v.grund - Math.round(v.grund * pctKarte / 100)) + ' / ' + v.bezug
+            ? self.geld(nachRabatt(v.grund, pctKarte)) + ' / ' + v.bezug
             : '';
           k.querySelectorAll('[data-variante]').forEach(function (b) {
             b.setAttribute('aria-checked', Number(b.dataset.variante) === v.id ? 'true' : 'false');
@@ -803,7 +806,7 @@
           var normal = 0;
           var pct = stufe(st.teile.length);
           var summe = 0;
-          st.teile.forEach(function (v) { normal += v.preis; summe += v.preis - Math.round(v.preis * pct / 100); });
+          st.teile.forEach(function (v) { normal += v.preis; summe += nachRabatt(v.preis, pct); });
           if (!st.gebaut) {
             st.gebaut = true;
             st.knopf.innerHTML =
