@@ -33,6 +33,8 @@ for zeile in next(x for x in schema['settings'] if x.get('id') == 'nutzen')['def
     t = [x.strip() for x in zeile.split(':')]
     if len(t) == 3 and t[0] != 'lifetime-nmn':
         nutzen[t[0]] = (t[1], t[2])
+# NMN: Produktmerkmal statt Nutzen, ohne data-nutzen (zählt nicht zu den Nutzen-Wörtern der Kasse)
+nmn_merkmal = next(x for x in schema['settings'] if x.get('id') == 'nmn_merkmal')['default']
 
 def icon(name):
     d = re.search(r"when '%s' -%%\}\s*(<path[^\n]*/>)" % name, icons).group(1)
@@ -70,7 +72,8 @@ for h in [x.strip() for x in st['handles'].split(',')]:
   %(forschung)s
 </li>''' % dict(id=p['id'], handle=e(p['handle']), titel=e(p['titel']), var=var, bild=e(p['bild']), check=icon('check'),
                 groessen=groessen, preis=geld(p['varianten'][0]['preis']),
-                nutzen=('<p class="lt-bdl__nutzen" data-nutzen="%s">%s<span>%s</span></p>' % (e(nutzen[h][0]), icon(nutzen[h][1]), e(nutzen[h][0]))) if h in nutzen else '',
+                nutzen=('<p class="lt-bdl__nutzen" data-nutzen="%s">%s<span>%s</span></p>' % (e(nutzen[h][0]), icon(nutzen[h][1]), e(nutzen[h][0]))) if h in nutzen else
+                       ('<p class="lt-bdl__nutzen">%s<span>%s</span></p>' % (icon('flask'), e(nmn_merkmal))) if h == 'lifetime-nmn' else '',
                 forschung='<p class="lt-bdl__forschung">Nur zu Forschungs- und Analysezwecken</p>' if h == 'lifetime-nmn' else ''))
 
 sub = st.get('subheading', '')

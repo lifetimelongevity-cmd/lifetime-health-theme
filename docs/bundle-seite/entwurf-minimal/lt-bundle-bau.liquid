@@ -12,7 +12,11 @@
     einem Stück mehr). Daneben der Normalpreis durchgestrichen.
   - Nutzen je Produkt (BJ 01.12.2026): ein Wort mit Icon direkt über dem Preis, etwa „Autophagie“,
     „Gehirn“, „Muskeln“. Kommt aus dem Setting nutzen (Zeile: handle: Wort: icon). NMN bekommt
-    nie eines, auch wenn es im Setting steht (VSW-Vergleich: keine Wirkung).
+    daraus nie eines, auch wenn es im Setting steht (VSW-Vergleich: keine Wirkung).
+  - NMN trägt an derselben Stelle ein Produktmerkmal statt eines Nutzens (BJ 01.12.2026):
+    Setting nmn_merkmal, Vorschlag „> 99 % rein“ mit dem Kolben. Das ist eine Aussage über den
+    Stoff (so steht es auf dem Beutel, gemessen je Charge), keine über den Körper. Es zählt
+    nicht zu den Nutzen-Wörtern in der Kasse.
   - Keine fertigen Stapel. Ein Stapel ist beim Laden vorbelegt (Setting start_auswahl),
     er kombiniert NMN und NAD⁺ nie miteinander.
   - Kasse: vier Plätze, die sich mit den Nutzen-Icons der gewählten Produkte füllen. Unter
@@ -31,8 +35,8 @@
 
   Gleich geblieben: Rechnung (Stufe nach Stückzahl, Rabatt je Stück mit nachRabatt, halbe
   Cent fallen weg wie an der Shopify-Kasse), Warenkorb-Abgleich und Weg zur Kasse.
-  NMN erscheint nur mit Name, Größe, Preis und der Zeile „Nur zu Forschungs- und
-  Analysezwecken“ (VSW-Vergleich: keine Dosis, keine Wirkung).
+  NMN erscheint mit Name, Größe, Preis, dem Produktmerkmal und der Zeile „Nur zu Forschungs-
+  und Analysezwecken“ (VSW-Vergleich: keine Dosis, keine Wirkung).
 
   Würde der Entwurf übernommen: Template braucht start_auswahl statt der Stapel-Blöcke und
   statt vorauswahl, und snippets/lt-bdl-icon.liquid wird durch die Kopie neben dieser Datei
@@ -153,6 +157,8 @@
               -%}
               {%- if bdl_wort != blank -%}
                 <p class="lt-bdl__nutzen" data-nutzen="{{ bdl_wort | escape }}">{%- render 'lt-bdl-icon', icon: bdl_icon -%}<span>{{ bdl_wort | escape }}</span></p>
+              {%- elsif bdl_p.handle == 'lifetime-nmn' and section.settings.nmn_merkmal != blank -%}
+                <p class="lt-bdl__nutzen">{%- render 'lt-bdl-icon', icon: 'flask' -%}<span>{{ section.settings.nmn_merkmal | escape }}</span></p>
               {%- endif -%}
               <p class="lt-bdl__preis"><span data-preis>{{ bdl_v_erste.price | money }}</span> <s data-alt></s></p>
               <p class="lt-bdl__grund" data-grund></p>
@@ -906,6 +912,13 @@
       "label": "Nutzen je Produkt",
       "info": "Je Zeile: handle: Wort: icon. NMN bekommt nie eines.",
       "default": "resveratrol-kapseln: Zellschutz: shield-check\nspermidin-kapseln: Autophagie: recycle\nnad-booster: Zellenergie: lightning\ncaakg-kapseln: Stoffwechsel: fire\nfisetin-kapseln: Zellalterung: hourglass\nbetain-tmg-kapseln: Methylierung: dna\nhyaluron: Haut: drop\nschlafspray-mit-melatonin: Schlaf: moon\nvitamin-d3-k2-spray: Knochen: bone\nkreatin-monohydrat-pulver: Muskeln: barbell\nvitamin-b-komplex-kapseln: Gehirn: brain\nastaxanthin-kapseln: Haut: drop"
+    },
+    {
+      "type": "text",
+      "id": "nmn_merkmal",
+      "label": "NMN: Produktmerkmal",
+      "info": "Nur ein Merkmal des Stoffs, keine Wirkung (VSW-Vergleich).",
+      "default": "> 99 % rein"
     },
     {
       "type": "text",
