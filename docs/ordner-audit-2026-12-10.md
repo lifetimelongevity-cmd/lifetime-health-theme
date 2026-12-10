@@ -51,7 +51,7 @@ Vermutung: Fact-Sheet, GEO-Ledger und Limmroth-Faktenblatt liegen nur lokal oder
 
 **Sections ohne Verwendung: 72 von 253.** Kein Template, keine Gruppe, kein JS referenziert sie. Gruppen:
 
-- 18 x `ss-*` (Section-Store-Importe, z. B. `ss-hero-pro`, `ss-hero-pro-b6628d`, `ss-flexible-tabs-68bfcf`, Hash-Duplikate)
+- 20 x `ss-*` (Section-Store-Importe, z. B. `ss-hero-pro`, `ss-hero-pro-b6628d`, `ss-flexible-tabs-68bfcf`, Hash-Duplikate)
 - 10 x `nmn-pdp-v2-*` plus `nmn-pdp-quality-trust` (alte NMN-PDP, abgelöst durch `product.nmn-pulver.json`)
 - `lt-hp-*` (consultation, footer, loop, supplements), `lt-lp-*` (authority-block, scarcity-risk, science-evidence, value-stack), `lt-pdp-*` (a2, a3, report-preview, shelf, testimonials, trust-mechanism), `lt-page-*` (ai-coach, dna-basics, dna-details), `lt-campaign-hero/-stack`, `lt-science-hallmarks`, `lt-wiss-messung`, `lt-nad-age-graph`
 - `crs-guarantee-block`, `crs-knowledge-base`, `crs-social-quotes`, `crs-timeline`
