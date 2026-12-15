@@ -17,7 +17,7 @@ Grenzen der Prüfung: „Ungenutzt“ heißt hier „in keinem Template, keiner 
 | Markdown | 159 Dateien. 213 Verweise auf Dateien, die es im Repo nicht gibt, in 61 Docs. `docs/README.md` und `docs/theme-status.md` sind die zwei, die wirklich stören. |
 | Doku gegen Code | `theme-status.md` steht im Kopf auf August, drei der neun To-Dos sind erledigt oder gegenstandslos. Bundle-Seite, Pilotpraxis und die Verwaist-Liste der Page-Templates fehlen oder sind überholt. |
 | Code | 105 von 249 Sections hängen in keinem Template. 30 weitere hängen nur an Templates ohne zugewiesene Seite. 4 Snippets, 12 Assets, 1 Block und 3 Layouts ohne Verweis. `package.json` führt eine Abhängigkeit ohne Nutzer. |
-| Archiv-Kandidaten | 21 Playwright-Logs vom April, rund 5,5 MB doppelte Pilotpraxis-Dateien, 26 abgeschlossene PDP-Entwürfe in `docs/`, 5 Docs mit `status: superseded`. |
+| Archiv-Kandidaten | 21 Playwright-Logs vom April, rund 5,5 MB doppelte Pilotpraxis-Dateien, 27 abgeschlossene PDP-Entwürfe in `docs/`, 5 Docs mit `status: superseded`. |
 
 ## 1 Markdown: Aufräumbedarf
 
@@ -55,7 +55,7 @@ Grenzen der Prüfung: „Ungenutzt“ heißt hier „in keinem Template, keiner 
 **Sections ohne jeden Verweis (105).** Keine davon steht in einem Template, einer Section-Group oder einem Layout:
 
 - Combine-Erbe und Section-Store (44): `before-after`, `bekannt-aus`, `cart-recommendations`, `collection-description`, `countdown`, `cta-card-grid`, `featured-collection-tabs-3`, `flex-cards`, `flex-slideshow`, `helper-product-variant`, `image-with-hotspots`, `main-article`, `main-article-comments`, `main-article-navigation`, `main-blog`, `main-list-collections`, `product-quick-view`, `result-preview`, `scrolling-images`, `search`, `shop-the-look`, `slideshow-animated`, `testimonials`, `text-columns` und 20 `ss-*`. Achtung: `cart-recommendations`, `product-quick-view` und `helper-product-variant` lädt das Theme-JS zur Laufzeit über die Section Rendering API. Die drei bleiben.
-- Ältere LIFETIME-Sections (61): 11 `nmn-pdp-v2-*` plus `nmn-pdp-quality-trust` (NMN-PDP ist seit 22.10. auf der neuen Kette), 14 `lt-pdp-*` (`a2-aufklaerungs-bruecke`, `a3-process-press`, `app-switch`, `compare`, `final-cta`, `ideal-candidate`, `laborwerte`, `mechanism`, `process`, `report-preview`, `shelf`, `testimonials`, `trust-mechanism`), 7 `lt-hp-*` (`consultation`, `footer`, `journey`, `loop`, `problem`, `problem-v2`, `social-proof`, `supplements`), 4 `lt-lp-*`, 6 `crs-*` (`expert-quotes`, `feature-grid`, `guarantee-block`, `knowledge-base`, `social-quotes`, `timeline`), dazu `hero-lifetime-section`, `hero-lifetime-test`, `lifetime-bento`, `lifetime-collection-nav`, `lifetime-trustbar`, `longevity-start`, `lt-about-mission`, `lt-campaign-hero`, `lt-campaign-stack`, `lt-comparison-table`, `lt-expert-scope`, `lt-nad-age-graph`, `lt-page-ai-coach`, `lt-page-dna-basics`, `lt-page-dna-details`, `lt-quote`, `lt-science-hallmarks`, `lt-stat-callout`, `lt-wiss-messung`.
+- Ältere LIFETIME-Sections (61): 10 `nmn-pdp-v2-*` plus `nmn-pdp-quality-trust` (NMN-PDP ist seit 22.10. auf der neuen Kette), 13 `lt-pdp-*` (`a2-aufklaerungs-bruecke`, `a3-process-press`, `app-switch`, `compare`, `final-cta`, `ideal-candidate`, `laborwerte`, `mechanism`, `process`, `report-preview`, `shelf`, `testimonials`, `trust-mechanism`), 8 `lt-hp-*` (`consultation`, `footer`, `journey`, `loop`, `problem`, `problem-v2`, `social-proof`, `supplements`), 4 `lt-lp-*`, 6 `crs-*` (`expert-quotes`, `feature-grid`, `guarantee-block`, `knowledge-base`, `social-quotes`, `timeline`), dazu `hero-lifetime-section`, `hero-lifetime-test`, `lifetime-bento`, `lifetime-collection-nav`, `lifetime-trustbar`, `longevity-start`, `lt-about-mission`, `lt-campaign-hero`, `lt-campaign-stack`, `lt-comparison-table`, `lt-expert-scope`, `lt-nad-age-graph`, `lt-page-ai-coach`, `lt-page-dna-basics`, `lt-page-dna-details`, `lt-quote`, `lt-science-hallmarks`, `lt-stat-callout`, `lt-wiss-messung`.
 
 `theme-status.md` To-Do 6 will `lt-hp-problem-v2` noch auf das Heading-Snippet umstellen. Die Section hängt in keinem Template mehr, das To-Do kann weg.
 
@@ -89,14 +89,14 @@ Wie in `live-pages-map.md` vermerkt: Jedes dieser Page-Templates rendert weiter 
 | `.playwright-mcp/` (21 Dateien, 732 KB) | löschen, in `.gitignore` aufnehmen | Konsolen-Logs und Seiten-Snapshots einer Sitzung vom 02.04.2026 |
 | `docs/pilotpraxis/img/` (24 Dateien, rund 5,5 MB) | Dubletten entfernen, Vorschau auf `assets/` zeigen lassen | Byte-gleich mit `assets/pilotpraxis-*`, darunter ein 4,3-MB-Video. Dazu `docs/pilotpraxis/test-video.mp4` (876 KB) |
 | `docs/entwurf-ag1-instrument-serif.woff2`, `docs/pilotpraxis/lt-instrument-serif.woff2` | entfernen | Dritte und zweite Kopie von `assets/lt-instrument-serif.woff2` |
-| 13 Ordner und 20 HTML-Dateien `docs/entwurf-*-pdp-*` (rund 17 MB) | `docs/archive/2026-11_pdp-entwuerfe/` | Alle 12 Supplement-PDPs und NAD⁺ sind umgesetzt und live |
+| 12 Ordner und 15 HTML-Dateien `docs/entwurf-*-pdp-*` (rund 17 MB) | `docs/archive/2026-11_pdp-entwuerfe/` | Alle 12 Supplement-PDPs und NAD⁺ sind umgesetzt und live |
 | `docs/entwurf-startseite-*`, `docs/entwurf-ag1-hero-*.jpg`, `docs/entwurf-2026-10-23-*`, `docs/ag1-hero-analyse-2026-10-26.md` | `docs/archive/2026-10_startseite-entwuerfe/` | Entwurfsrunde Oktober, abgeschlossen |
 | `docs/homepage-blueprint-v2.md`, `docs/homepage-copy-v2.md`, `docs/science-blueprint-v1.1.md`, `docs/science-copy-v1.1.md`, `docs/lifetime-quiz-spec.md` | `docs/archive/drafts/` | Tragen selbst `status: superseded` |
 | `docs/documentation-system-audit-2026-07-10.md`, `docs/ueber-lifetime-rebuild-prompt.md`, `docs/pdp-startprompt.md` (falls nicht mehr genutzt) | `docs/archive/prompts/` bzw. `legacy-root-files/` | Einmal-Prompts und ein überholter Audit |
 | 8 `docs/cover-*.png` | `docs/blog-svg/` oder eigener Ordner `docs/blog-cover/` | Blog-Cover liegen lose im Wurzelordner von `docs/` |
 | `docs/blog-cover-generator.py`, `docs/blog-svg-generator.py`, `docs/push-dashboard*.py`, `docs/push-dashboard-*.json` | `scripts/` | Werkzeuge, keine Doku |
-| 12 `nmn-pdp-v2-*`-Sections und 4 `nmn-pdp-*`-Snippets | `_archive/2026-12_nmn-v2-kette/` | Abgelöst seit 22.10., nirgends referenziert |
-| Übrige 90 Sections ohne Verweis, 21 Templates ohne Zuweisung | `_archive/`, nach Freigabe durch BJ | Vorher gegen den Live-Stand im Theme-Editor prüfen |
+| 11 `nmn-pdp-*`-Sections und 4 `nmn-pdp-*`-Snippets | `_archive/2026-12_nmn-v2-kette/` | Abgelöst seit 22.10., nirgends referenziert |
+| Übrige 91 Sections ohne Verweis, 21 Templates ohne Zuweisung | `_archive/`, nach Freigabe durch BJ | Vorher gegen den Live-Stand im Theme-Editor prüfen |
 | `.impeccable/critique/` (2 Dateien vom Oktober) | belassen | Wird von `docs/agedna-pdp-impeccable-2/03-zusage.md` zitiert |
 
 `docs/` hat 95 lose Dateien im Wurzelordner und 41 MB. Nach den Verschiebungen oben bleiben dort rund 40 Dateien.
